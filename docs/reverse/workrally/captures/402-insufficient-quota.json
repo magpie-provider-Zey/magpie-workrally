@@ -1,0 +1,18 @@
+{
+  "status": 402,
+  "response_headers": {
+    "Date": "Fri, 11 Dec 2026 08:16:06 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "117",
+    "Connection": "keep-alive",
+    "X-DNS-Prefetch-Control": "off",
+    "Strict-Transport-Security": "max-age=5184000; preload",
+    "X-Download-Options": "noopen",
+    "X-Content-Type-Options": "nosniff",
+    "X-XSS-Protection": "1; mode=block",
+    "Vary": "Accept-Encoding",
+    "Cache-control": "no-store",
+    "X-Trace-Id": "8806cb16e6194d8d856a75dc2ed7abe5"
+  },
+  "body": "{\"error\":{\"message\":\"企业积分余额不足，请联系管理员充值\",\"type\":\"insufficient_quota\",\"code\":\"2011\"}}"
+}

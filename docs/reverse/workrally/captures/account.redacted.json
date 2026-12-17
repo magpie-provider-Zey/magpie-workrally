@@ -1,0 +1,46 @@
+{
+  "http_ok": true,
+  "code": 0,
+  "message": "success",
+  "uid": "<redacted-uid>",
+  "nickname": "<redacted-nickname>",
+  "platform": "corporation",
+  "register_time": "2026-12-11 14:58:31",
+  "account_type": 0,
+  "gender": 0,
+  "is_enterprise": true,
+  "is_insight": false,
+  "corp": {
+    "id": "<redacted-corp-id>",
+    "name": "<redacted-corp-name>",
+    "corp_type": 11,
+    "settle_type": 0,
+    "status": 1,
+    "member_count": 1,
+    "max_member_count": 10,
+    "should_paid": true,
+    "paid_resource_types": {
+      "live": true,
+      "live_takeover": true
+    },
+    "storage_bytes": "2199023255552",
+    "self": {
+      "id": "<redacted-uid>",
+      "name": "<redacted-nickname>",
+      "role": 2,
+      "cell_masked": "<redacted-phone>",
+      "is_primary_admin": false,
+      "real_name_status": 0
+    }
+  },
+  "toggle_count": 231,
+  "notable_toggles": {
+    "pay": true,
+    "coin": true,
+    "coupon": true,
+    "generate": true,
+    "skipAudit": true,
+    "userList": true,
+    "debugMode": false
+  }
+}

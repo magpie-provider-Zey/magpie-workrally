@@ -1,0 +1,1610 @@
+[
+ {
+  "path": "/zenstudio/api/trpc/AssetLibrary",
+  "method": "POST",
+  "source": ".vite/build/assetLibraryV2Service.js:1:1745",
+  "caller": "assetLibraryV2Service.js",
+  "feature": "trpc:AssetLibrary",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenstudioTvPermissions/BatchCheckPermissions",
+  "method": "POST",
+  "source": ".vite/build/assetLibraryV2Service.js:1:1783",
+  "caller": "assetLibraryV2Service.js",
+  "feature": "trpc:ZenstudioTvPermissions/BatchCheckPermissions",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenvfx/api/functions/color-palette",
+  "method": null,
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/ImageToolNode-DqyLdTxq.js:3:40819",
+  "caller": "Pd",
+  "feature": "canvas:/zenvfx/api/functions/color-palette",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/zenvfx/api/trpc/CanvasConfig/ListModels",
+  "method": "POST",
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/agentArtboard-B8oYnjPF.js:2:230608",
+  "caller": "n4",
+  "feature": "canvas:/zenvfx/api/trpc/CanvasConfig/ListModels",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/zenvfx/backend/api/promptLibrary",
+  "method": null,
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/index-BfyHAGep.js:15:22970",
+  "caller": "a",
+  "feature": "canvas:/zenvfx/backend/api/promptLibrary",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/zenvfx/backend/api/userPreset",
+  "method": null,
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/index-BfyHAGep.js:15:23009",
+  "caller": "a",
+  "feature": "canvas:/zenvfx/backend/api/userPreset",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/zenstudio/api/trpc/${e}/${t}",
+  "method": "POST",
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/index-DJIZiTRg.js:328:42193",
+  "caller": "w5",
+  "feature": "trpc:${e}/${t}",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/zenstudio/api/user",
+  "method": null,
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/index-DJIZiTRg.js:382:7892",
+  "caller": "Pv",
+  "feature": "zenstudio:user",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/zenstudio/api/getShiplyConfig",
+  "method": null,
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/index-DJIZiTRg.js:382:9630",
+  "caller": "GS",
+  "feature": "zenstudio:getShiplyConfig",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/zenstudio/api/trpc/Canvas/CreateProject",
+  "method": "POST",
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/index-DJIZiTRg.js:384:4801",
+  "caller": "V$",
+  "feature": "trpc:Canvas/CreateProject",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/zenstudio/api/agent/stream",
+  "method": null,
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/index-DxXhmBBP.js:2:28444",
+  "caller": "mi",
+  "feature": "zenstudio:agent/stream",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/zenstudio/api/agent/stream",
+  "method": null,
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/index-qpOZFwcb.js:255:4732",
+  "caller": "TSe",
+  "feature": "zenstudio:agent/stream",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/zenstudio/api/canvas/share/token",
+  "method": null,
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/index-qpOZFwcb.js:279:13823",
+  "caller": "_5",
+  "feature": "zenstudio:canvas/share/token",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/zenstudio/api/workflow/copy",
+  "method": null,
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/index-qpOZFwcb.js:279:14027",
+  "caller": "pIe",
+  "feature": "zenstudio:workflow/copy",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/zenstudio/api/ws/canvas",
+  "method": null,
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/store-BmJj25eD.js:6:4577",
+  "caller": "connect",
+  "feature": "zenstudio:ws/canvas",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/zenstudio/oauth-login",
+  "method": null,
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/store-DnywABDT.js:1:2219",
+  "caller": "ug",
+  "feature": "builtin-app:cloud-canvas",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/GetPersonAssets",
+  "method": "POST",
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/store-DnywABDT.js:46:21989",
+  "caller": "Oo",
+  "feature": "trpc:TvShortSeries/GetPersonAssets",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/zenstudio/api/getShiplyConfig",
+  "method": null,
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/usePay-CQMaRuX1.js:1:192",
+  "caller": "h",
+  "feature": "zenstudio:getShiplyConfig",
+  "layer": "builtin-app:cloud-canvas"
+ },
+ {
+  "path": "/v1/chat/completions",
+  "method": null,
+  "source": ".vite/build/built-in-apps/manga2assets/mcp-server/index.js:84:1610",
+  "caller": "start",
+  "feature": "builtin-app:manga2assets",
+  "layer": "builtin-app:manga2assets"
+ },
+ {
+  "path": "/chat/completions",
+  "method": null,
+  "source": ".vite/build/built-in-apps/manga2assets/skills/manga2assets/src/core/config.py:233:47",
+  "caller": "config.py",
+  "feature": "builtin-app:manga2assets",
+  "layer": "builtin-app:manga2assets"
+ },
+ {
+  "path": "/oauth/v3/token",
+  "method": null,
+  "source": ".vite/build/built-in-connectors/lark/mcp-server/cli.js:31:1455246",
+  "caller": "n",
+  "feature": "connector:lark",
+  "layer": "connector:lark"
+ },
+ {
+  "path": "/oauth/v1/app/registration",
+  "method": null,
+  "source": ".vite/build/built-in-connectors/lark/mcp-server/cli.js:38:6423",
+  "caller": "oi",
+  "feature": "connector:lark",
+  "layer": "connector:lark"
+ },
+ {
+  "path": "/open-apis/bot/v3/info",
+  "method": null,
+  "source": ".vite/build/built-in-connectors/lark/mcp-server/cli.js:107:10229",
+  "caller": "n",
+  "feature": "connector:lark",
+  "layer": "connector:lark"
+ },
+ {
+  "path": "/oauth/v3/token",
+  "method": null,
+  "source": ".vite/build/built-in-connectors/lark/mcp-server/index.js:31:1455418",
+  "caller": "d",
+  "feature": "connector:lark",
+  "layer": "connector:lark"
+ },
+ {
+  "path": "/oauth/v1/app/registration",
+  "method": null,
+  "source": ".vite/build/built-in-connectors/lark/mcp-server/index.js:38:6423",
+  "caller": "un",
+  "feature": "connector:lark",
+  "layer": "connector:lark"
+ },
+ {
+  "path": "/open-apis/bot/v3/info",
+  "method": null,
+  "source": ".vite/build/built-in-connectors/lark/mcp-server/index.js:107:10229",
+  "caller": "d",
+  "feature": "connector:lark",
+  "layer": "connector:lark"
+ },
+ {
+  "path": "/.well-known/oauth-authorization-server",
+  "method": null,
+  "source": ".vite/build/built-in-connectors/lark/mcp-server/index.js:139:86852",
+  "caller": "SX",
+  "feature": "connector:lark",
+  "layer": "connector:lark"
+ },
+ {
+  "path": "/.well-known/oauth-authorization-server${i}",
+  "method": null,
+  "source": ".vite/build/built-in-connectors/lark/mcp-server/index.js:139:87080",
+  "caller": "SX",
+  "feature": "connector:lark",
+  "layer": "connector:lark"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/GetPersonAssets",
+  "method": "POST",
+  "source": ".vite/build/cloudTask.js:1:2245",
+  "caller": "b",
+  "feature": "trpc:TvShortSeries/GetPersonAssets",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskGateway/GetTask",
+  "method": "POST",
+  "source": ".vite/build/cloudTask.js:1:3590",
+  "caller": "q",
+  "feature": "trpc:TaskGateway/GetTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenToolbox/GetTask",
+  "method": "POST",
+  "source": ".vite/build/cloudTask.js:1:4530",
+  "caller": "l",
+  "feature": "trpc:ZenToolbox/GetTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/GetPersonAssets",
+  "method": "POST",
+  "source": ".vite/build/cloudTask2.js:1:2106",
+  "caller": "y",
+  "feature": "trpc:TvShortSeries/GetPersonAssets",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskGateway/GetTask",
+  "method": "POST",
+  "source": ".vite/build/cloudTask2.js:1:3506",
+  "caller": "l",
+  "feature": "trpc:TaskGateway/GetTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenToolbox/GetTask",
+  "method": "POST",
+  "source": ".vite/build/cloudTask2.js:1:4524",
+  "caller": "p",
+  "feature": "trpc:ZenToolbox/GetTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/dify",
+  "method": null,
+  "source": ".vite/build/difyWorkflowService.js:1:2198",
+  "caller": "J",
+  "feature": "zenstudio:dify",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/GetPersonAssets",
+  "method": "POST",
+  "source": ".vite/build/imageApi.js:1:3067",
+  "caller": "Q",
+  "feature": "trpc:TvShortSeries/GetPersonAssets",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskGateway/GetTask",
+  "method": "POST",
+  "source": ".vite/build/imageApi.js:1:4020",
+  "caller": "V",
+  "feature": "trpc:TaskGateway/GetTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskGateway/BatchSubmitTask",
+  "method": "POST",
+  "source": ".vite/build/imageApi.js:1:5734",
+  "caller": "E",
+  "feature": "trpc:TaskGateway/BatchSubmitTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskTrafficOrchestrator/GetTaskModelList",
+  "method": "POST",
+  "source": ".vite/build/imageApi.js:1:7909",
+  "caller": "P",
+  "feature": "trpc:TaskTrafficOrchestrator/GetTaskModelList",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenToolbox/GetTool",
+  "method": "POST",
+  "source": ".vite/build/imageHires.js:1:3874",
+  "caller": "p",
+  "feature": "trpc:ZenToolbox/GetTool",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskGateway/BatchSubmitTask",
+  "method": "POST",
+  "source": ".vite/build/imageHires.js:1:4232",
+  "caller": "T",
+  "feature": "trpc:TaskGateway/BatchSubmitTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/GetPersonAssets",
+  "method": "POST",
+  "source": ".vite/build/index10.js:1:4259",
+  "caller": "ve",
+  "feature": "trpc:TvShortSeries/GetPersonAssets",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/CreateCharacterRecgTask",
+  "method": "POST",
+  "source": ".vite/build/index10.js:1:19869",
+  "caller": "Lt",
+  "feature": "trpc:TvShortSeries/CreateCharacterRecgTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/GetGenerateImagesTaskResult",
+  "method": "POST",
+  "source": ".vite/build/index10.js:1:20309",
+  "caller": "Lt",
+  "feature": "trpc:TvShortSeries/GetGenerateImagesTaskResult",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/agent/media-model-route",
+  "method": "POST",
+  "source": ".vite/build/index10.js:1:22573",
+  "caller": "Vt",
+  "feature": "zenstudio:agent/media-model-route",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskTrafficOrchestrator/GetTaskModelList",
+  "method": "POST",
+  "source": ".vite/build/index10.js:1:23550",
+  "caller": "Gt",
+  "feature": "trpc:TaskTrafficOrchestrator/GetTaskModelList",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskTrafficOrchestrator/GetTaskModelInfo",
+  "method": "POST",
+  "source": ".vite/build/index10.js:1:24258",
+  "caller": "$t",
+  "feature": "trpc:TaskTrafficOrchestrator/GetTaskModelInfo",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/GetToolBoxTask",
+  "method": "POST",
+  "source": ".vite/build/index10.js:1:32150",
+  "caller": "ke",
+  "feature": "trpc:TvShortSeries/GetToolBoxTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/BindToolBoxTask",
+  "method": "POST",
+  "source": ".vite/build/index10.js:1:32427",
+  "caller": "_r",
+  "feature": "trpc:TvShortSeries/BindToolBoxTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenToolbox/SubmitTask",
+  "method": "POST",
+  "source": ".vite/build/index10.js:1:32782",
+  "caller": "mr",
+  "feature": "trpc:ZenToolbox/SubmitTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenToolbox/GetTask",
+  "method": "POST",
+  "source": ".vite/build/index10.js:1:34946",
+  "caller": "gr",
+  "feature": "trpc:ZenToolbox/GetTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenToolbox/GetTool",
+  "method": "POST",
+  "source": ".vite/build/index10.js:1:35115",
+  "caller": "ze",
+  "feature": "trpc:ZenToolbox/GetTool",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenstudioTvScriptAnalysisLocal",
+  "method": "POST",
+  "source": ".vite/build/index7.js:1:3981",
+  "caller": "await",
+  "feature": "trpc:ZenstudioTvScriptAnalysisLocal",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenvideoUserManager/GetTmpToken",
+  "method": "POST",
+  "source": ".vite/build/index7.js:1:4051",
+  "caller": "await",
+  "feature": "trpc:ZenvideoUserManager/GetTmpToken",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/CreateAssets",
+  "method": "POST",
+  "source": ".vite/build/index7.js:1:4108",
+  "caller": "await",
+  "feature": "trpc:TvShortSeries/CreateAssets",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/GetPersonAssets",
+  "method": "POST",
+  "source": ".vite/build/index7.js:1:4159",
+  "caller": "await",
+  "feature": "trpc:TvShortSeries/GetPersonAssets",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenvideoUserManager/GetTmpToken",
+  "method": "POST",
+  "source": ".vite/build/index8.js:1:5310",
+  "caller": "ce",
+  "feature": "trpc:ZenvideoUserManager/GetTmpToken",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenToolbox/GetTool",
+  "method": "POST",
+  "source": ".vite/build/layeredImage.js:1:3594",
+  "caller": "A",
+  "feature": "trpc:ZenToolbox/GetTool",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenToolbox/SubmitTask",
+  "method": "POST",
+  "source": ".vite/build/layeredImage.js:1:4171",
+  "caller": "R",
+  "feature": "trpc:ZenToolbox/SubmitTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/feedback/tokens",
+  "method": null,
+  "source": ".vite/build/main.js:355:13012",
+  "caller": "listPresignedFeedbackTokens",
+  "feature": "main-process",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenvideoUserManager/GetCorporationMembers",
+  "method": "POST",
+  "source": ".vite/build/main.js:1883:3193",
+  "caller": "Hcn",
+  "feature": "trpc:ZenvideoUserManager/GetCorporationMembers",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/knowledge-bases",
+  "method": null,
+  "source": ".vite/build/main.js:1883:11815",
+  "caller": "list",
+  "feature": "weknora-kb:knowledge-bases",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/shared-knowledge-bases",
+  "method": null,
+  "source": ".vite/build/main.js:1883:11984",
+  "caller": "listShared",
+  "feature": "weknora-kb:shared-knowledge-bases",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/datasource/types",
+  "method": null,
+  "source": ".vite/build/main.js:1884:168",
+  "caller": "listConnectors",
+  "feature": "weknora-kb:datasource/types",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/datasource",
+  "method": null,
+  "source": ".vite/build/main.js:1884:875",
+  "caller": "create",
+  "feature": "weknora-kb:datasource",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/datasource/validate-credentials",
+  "method": null,
+  "source": ".vite/build/main.js:1884:1587",
+  "caller": "validateCredentials",
+  "feature": "weknora-kb:datasource/validate-credentials",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/knowledge/batch-reparse",
+  "method": null,
+  "source": ".vite/build/main.js:1923:6681",
+  "caller": "reparse",
+  "feature": "weknora-kb:knowledge/batch-reparse",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/knowledge/batch-delete",
+  "method": "DELETE",
+  "source": ".vite/build/main.js:1923:7111",
+  "caller": "delete",
+  "feature": "weknora-kb:knowledge/batch-delete",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/knowledge/tags",
+  "method": null,
+  "source": ".vite/build/main.js:1923:9520",
+  "caller": "updateTags",
+  "feature": "weknora-kb:knowledge/tags",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/knowledge/move",
+  "method": null,
+  "source": ".vite/build/main.js:1923:10032",
+  "caller": "move",
+  "feature": "weknora-kb:knowledge/move",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/models",
+  "method": null,
+  "source": ".vite/build/main.js:1925:1806",
+  "caller": "list",
+  "feature": "weknora-kb:models",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/organizations",
+  "method": null,
+  "source": ".vite/build/main.js:1925:2324",
+  "caller": "list",
+  "feature": "weknora-kb:organizations",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/organizations/join",
+  "method": null,
+  "source": ".vite/build/main.js:1925:4669",
+  "caller": "joinByInviteCode",
+  "feature": "weknora-kb:organizations/join",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/organizations/join-request",
+  "method": null,
+  "source": ".vite/build/main.js:1925:4950",
+  "caller": "submitJoinRequest",
+  "feature": "weknora-kb:organizations/join-request",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/auth/me",
+  "method": null,
+  "source": ".vite/build/main.js:1926:845",
+  "caller": "getIdentity",
+  "feature": "weknora-kb:auth/me",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/tenants/kv/retrieval-config",
+  "method": null,
+  "source": ".vite/build/main.js:1926:1570",
+  "caller": "getRetrievalConfig",
+  "feature": "weknora-kb:tenants/kv/retrieval-config",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/knowledge-search",
+  "method": null,
+  "source": ".vite/build/main.js:1926:17866",
+  "caller": "search",
+  "feature": "weknora-kb:knowledge-search",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/auth/login",
+  "method": null,
+  "source": ".vite/build/main.js:1949:3711",
+  "caller": "postLogin",
+  "feature": "weknora-kb:auth/login",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/auth/switch-tenant",
+  "method": null,
+  "source": ".vite/build/main.js:1949:5121",
+  "caller": "switchTenantRemote",
+  "feature": "weknora-kb:auth/switch-tenant",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/tenants",
+  "method": null,
+  "source": ".vite/build/main.js:1949:9261",
+  "caller": "create",
+  "feature": "weknora-kb:tenants",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/tenants/all",
+  "method": null,
+  "source": ".vite/build/main.js:1949:10143",
+  "caller": "listAllProjects",
+  "feature": "weknora-kb:tenants/all",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/v1/me/invitations",
+  "method": null,
+  "source": ".vite/build/main.js:1949:12513",
+  "caller": "listMyInvitations",
+  "feature": "weknora-kb:me/invitations",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/memory/write",
+  "method": null,
+  "source": ".vite/build/main.js:1996:662",
+  "caller": "xpn",
+  "feature": "zenstudio:memory/write",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/memory/search",
+  "method": null,
+  "source": ".vite/build/main.js:1996:696",
+  "caller": "xpn",
+  "feature": "zenstudio:memory/search",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/AigcUserManager/GetUserCorpList",
+  "method": "POST",
+  "source": ".vite/build/main.js:2001:6734",
+  "caller": "getCorpList",
+  "feature": "trpc:AigcUserManager/GetUserCorpList",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/AigcUserManager/CreateUserCorp",
+  "method": "POST",
+  "source": ".vite/build/main.js:2001:7381",
+  "caller": "createCorp",
+  "feature": "trpc:AigcUserManager/CreateUserCorp",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/switch-login",
+  "method": null,
+  "source": ".vite/build/main.js:2001:8010",
+  "caller": "switchCorp",
+  "feature": "zenstudio:switch-login",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/user",
+  "method": "GET",
+  "source": ".vite/build/main.js:2001:11997",
+  "caller": "fetchCloudUserInfo",
+  "feature": "zenstudio:user",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/getShiplyConfig",
+  "method": "GET",
+  "source": ".vite/build/main.js:2001:13392",
+  "caller": "fetchShiplyConfig",
+  "feature": "zenstudio:getShiplyConfig",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/Desktop/ReportConversation",
+  "method": "POST",
+  "source": ".vite/build/main.js:2001:16087",
+  "caller": "freeze",
+  "feature": "trpc:Desktop/ReportConversation",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/Material",
+  "method": "POST",
+  "source": ".vite/build/main.js:2007:45617",
+  "caller": "freeze",
+  "feature": "trpc:Material",
+  "layer": "main-process"
+ },
+ {
+  "path": "/chat/completions/${t}/messages",
+  "method": null,
+  "source": ".vite/build/main.js:2019:104",
+  "caller": "list",
+  "feature": "main-process",
+  "layer": "main-process"
+ },
+ {
+  "path": "/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:2024:710",
+  "caller": "create",
+  "feature": "main-process",
+  "layer": "main-process"
+ },
+ {
+  "path": "/chat/completions/${t}",
+  "method": null,
+  "source": ".vite/build/main.js:2024:805",
+  "caller": "retrieve",
+  "feature": "main-process",
+  "layer": "main-process"
+ },
+ {
+  "path": "/realtime/sessions",
+  "method": "POST",
+  "source": ".vite/build/main.js:2024:3973",
+  "caller": "create",
+  "feature": "main-process",
+  "layer": "main-process"
+ },
+ {
+  "path": "/chatkit/sessions",
+  "method": "POST",
+  "source": ".vite/build/main.js:2024:4482",
+  "caller": "create",
+  "feature": "main-process",
+  "layer": "main-process"
+ },
+ {
+  "path": "/chatkit/sessions/${t}/cancel",
+  "method": null,
+  "source": ".vite/build/main.js:2024:4615",
+  "caller": "cancel",
+  "feature": "main-process",
+  "layer": "main-process"
+ },
+ {
+  "path": "/.well-known/oauth-authorization-server",
+  "method": null,
+  "source": ".vite/build/main.js:2066:33752",
+  "caller": "ewn",
+  "feature": "main-process",
+  "layer": "main-process"
+ },
+ {
+  "path": "/.well-known/oauth-authorization-server${s}",
+  "method": null,
+  "source": ".vite/build/main.js:2066:33980",
+  "caller": "ewn",
+  "feature": "main-process",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/Billing/Pricing",
+  "method": "POST",
+  "source": ".vite/build/main.js:2366:9029",
+  "caller": "o",
+  "feature": "trpc:Billing/Pricing",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/MarketService",
+  "method": "POST",
+  "source": ".vite/build/main.js:2366:12860",
+  "caller": "w1n",
+  "feature": "trpc:MarketService",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskGateway",
+  "method": "POST",
+  "source": ".vite/build/main.js:2381:54082",
+  "caller": "main.js",
+  "feature": "trpc:TaskGateway",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenvideoUserManager/GetTmpToken",
+  "method": "POST",
+  "source": ".vite/build/main.js:2778:88607",
+  "caller": "pgt",
+  "feature": "trpc:ZenvideoUserManager/GetTmpToken",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/skillhub/v1/categories",
+  "method": "GET",
+  "source": ".vite/build/main.js:2778:116253",
+  "caller": "fetchCategories",
+  "feature": "skillhub",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/skillhub/v1/skills/${t}",
+  "method": "GET",
+  "source": ".vite/build/main.js:2778:116715",
+  "caller": "fetchMarketDetail",
+  "feature": "skillhub",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/skillhub/v1/search",
+  "method": "GET",
+  "source": ".vite/build/main.js:2778:116829",
+  "caller": "searchMarket",
+  "feature": "skillhub",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/skillhub/v1/skills/batch",
+  "method": "POST",
+  "source": ".vite/build/main.js:2778:117391",
+  "caller": "batchGetVersions",
+  "feature": "skillhub",
+  "layer": "main-process"
+ },
+ {
+  "path": "/api/skillhub/v1/skills/${t}/stats/inc",
+  "method": "POST",
+  "source": ".vite/build/main.js:2778:117701",
+  "caller": "reportInstall",
+  "feature": "skillhub",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/AssetMetadata",
+  "method": "POST",
+  "source": ".vite/build/main.js:2790:3723",
+  "caller": "JLn",
+  "feature": "trpc:AssetMetadata",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/AssetLibrary",
+  "method": "POST",
+  "source": ".vite/build/main.js:3075:18861",
+  "caller": "freeze",
+  "feature": "trpc:AssetLibrary",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/CreateAssetsDownloadTask",
+  "method": "POST",
+  "source": ".vite/build/main.js:3075:39731",
+  "caller": "lHn",
+  "feature": "trpc:TvShortSeries/CreateAssetsDownloadTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/GetAssetsDownloadTaskResult",
+  "method": "POST",
+  "source": ".vite/build/main.js:3075:39929",
+  "caller": "lHn",
+  "feature": "trpc:TvShortSeries/GetAssetsDownloadTaskResult",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/CreateAssets",
+  "method": "POST",
+  "source": ".vite/build/main.js:3075:42666",
+  "caller": "RHn",
+  "feature": "trpc:TvShortSeries/CreateAssets",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/WebSearch",
+  "method": "POST",
+  "source": ".vite/build/main.js:3239:6050",
+  "caller": "IJn",
+  "feature": "trpc:TvShortSeries/WebSearch",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries",
+  "method": "POST",
+  "source": ".vite/build/main.js:3248:8983",
+  "caller": "lwt",
+  "feature": "trpc:TvShortSeries",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/Canvas",
+  "method": "POST",
+  "source": ".vite/build/main.js:3248:9023",
+  "caller": "lwt",
+  "feature": "trpc:Canvas",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenvfx/api/user",
+  "method": null,
+  "source": ".vite/build/main.js:4040:12974",
+  "caller": "Kze",
+  "feature": "canvas:/zenvfx/api/user",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenvfx/backend/api/collab/canvas/",
+  "method": null,
+  "source": ".vite/build/main.js:4040:13315",
+  "caller": "Kze",
+  "feature": "canvas:/zenvfx/backend/api/collab/canvas/",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenvfx/api/functions/color-palette",
+  "method": null,
+  "source": ".vite/build/main.js:4040:13543",
+  "caller": "Kze",
+  "feature": "canvas:/zenvfx/api/functions/color-palette",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenvfx/api/trpc",
+  "method": "POST",
+  "source": ".vite/build/main.js:4040:13585",
+  "caller": "Kze",
+  "feature": "canvas:/zenvfx/api/trpc",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenvfx/backend/api/functions",
+  "method": null,
+  "source": ".vite/build/main.js:4040:13609",
+  "caller": "Kze",
+  "feature": "canvas:/zenvfx/backend/api/functions",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenvfx/backend/api/promptLibrary",
+  "method": null,
+  "source": ".vite/build/main.js:4040:13641",
+  "caller": "Kze",
+  "feature": "canvas:/zenvfx/backend/api/promptLibrary",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenvfx/backend/api/userPreset",
+  "method": null,
+  "source": ".vite/build/main.js:4040:13677",
+  "caller": "Kze",
+  "feature": "canvas:/zenvfx/backend/api/userPreset",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenvfx/backend/api/agent",
+  "method": null,
+  "source": ".vite/build/main.js:4040:13710",
+  "caller": "Kze",
+  "feature": "canvas:/zenvfx/backend/api/agent",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/knowledge/${e}",
+  "method": "POST",
+  "source": ".vite/build/main.js:4990:38513",
+  "caller": "Tr",
+  "feature": "trpc:knowledge/${e}",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/KnowledgeIngest/${e}",
+  "method": "POST",
+  "source": ".vite/build/main.js:5032:31662",
+  "caller": "Pyr",
+  "feature": "trpc:KnowledgeIngest/${e}",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenstudioTvPermissions/BatchCheckPermissions",
+  "method": "POST",
+  "source": ".vite/build/main.js:5034:15813",
+  "caller": "NAr",
+  "feature": "trpc:ZenstudioTvPermissions/BatchCheckPermissions",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/Billing/Pricing",
+  "method": "POST",
+  "source": ".vite/build/pricingApi.js:1:1979",
+  "caller": "t",
+  "feature": "trpc:Billing/Pricing",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskTrafficOrchestrator/GetTaskModelList",
+  "method": "POST",
+  "source": ".vite/build/quoteApi.js:1:1708",
+  "caller": "quoteApi.js",
+  "feature": "trpc:TaskTrafficOrchestrator/GetTaskModelList",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/GetPersonAssets",
+  "method": "POST",
+  "source": ".vite/build/quoteApi.js:1:2419",
+  "caller": "X",
+  "feature": "trpc:TvShortSeries/GetPersonAssets",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/VoiceDub/${e}",
+  "method": "POST",
+  "source": ".vite/build/quoteApi.js:2:861",
+  "caller": "k",
+  "feature": "trpc:VoiceDub/${e}",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskGateway/BatchSubmitTask",
+  "method": "POST",
+  "source": ".vite/build/service3.js:3:1125",
+  "caller": "Sr",
+  "feature": "trpc:TaskGateway/BatchSubmitTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenToolbox/GetTool",
+  "method": "POST",
+  "source": ".vite/build/service3.js:3:3683",
+  "caller": "he",
+  "feature": "trpc:ZenToolbox/GetTool",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenToolbox/SubmitTask",
+  "method": "POST",
+  "source": ".vite/build/service3.js:3:7968",
+  "caller": "Lr",
+  "feature": "trpc:ZenToolbox/SubmitTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskGateway/SubmitTask",
+  "method": "POST",
+  "source": ".vite/build/service3.js:5:1403",
+  "caller": "so",
+  "feature": "trpc:TaskGateway/SubmitTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TvShortSeries/GetPersonAssets",
+  "method": "POST",
+  "source": ".vite/build/service4.js:1:2995",
+  "caller": "z",
+  "feature": "trpc:TvShortSeries/GetPersonAssets",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskGateway/GetTask",
+  "method": "POST",
+  "source": ".vite/build/service4.js:1:3973",
+  "caller": "B",
+  "feature": "trpc:TaskGateway/GetTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskGateway/BatchSubmitTask",
+  "method": "POST",
+  "source": ".vite/build/service4.js:1:7079",
+  "caller": "L",
+  "feature": "trpc:TaskGateway/BatchSubmitTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/Workflow/RunNode",
+  "method": "POST",
+  "source": ".vite/build/service5.js:1:3581",
+  "caller": "Ee",
+  "feature": "trpc:Workflow/RunNode",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskGateway/BatchSubmitTask",
+  "method": "POST",
+  "source": ".vite/build/service5.js:1:4180",
+  "caller": "Ee",
+  "feature": "trpc:TaskGateway/BatchSubmitTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/TaskGateway/GetTask",
+  "method": "POST",
+  "source": ".vite/build/service5.js:1:4896",
+  "caller": "Ee",
+  "feature": "trpc:TaskGateway/GetTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenToolbox/SubmitTask",
+  "method": "POST",
+  "source": ".vite/build/service5.js:1:5906",
+  "caller": "Ee",
+  "feature": "trpc:ZenToolbox/SubmitTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenToolbox/GetTask",
+  "method": "POST",
+  "source": ".vite/build/service5.js:1:6358",
+  "caller": "service5.js",
+  "feature": "trpc:ZenToolbox/GetTask",
+  "layer": "main-process"
+ },
+ {
+  "path": "/zenstudio/oauth-login",
+  "method": null,
+  "source": ".vite/renderer/main_window/assets/asset-library-DhlgMNjV.js:9:17042",
+  "caller": "ax",
+  "feature": "renderer",
+  "layer": "renderer"
+ },
+ {
+  "path": "/zenstudio/api/getShiplyConfig",
+  "method": null,
+  "source": ".vite/renderer/main_window/assets/asset-library-DhlgMNjV.js:595:15681",
+  "caller": "Gz",
+  "feature": "zenstudio:getShiplyConfig",
+  "layer": "renderer"
+ },
+ {
+  "path": "/zenvfx/api/trpc/CostDashboard",
+  "method": "POST",
+  "source": ".vite/renderer/main_window/assets/index-byEfo8zH.js:2:7742",
+  "caller": "L",
+  "feature": "canvas:/zenvfx/api/trpc/CostDashboard",
+  "layer": "renderer"
+ },
+ {
+  "path": "/zenstudio/api/trpc/${n}/${r}",
+  "method": "POST",
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:5038:7484",
+  "caller": "s3o",
+  "feature": "trpc:${n}/${r}",
+  "layer": "renderer"
+ },
+ {
+  "path": "/zenstudio/api/canvas/share/inspect",
+  "method": "GET",
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:5270:150336",
+  "caller": "Zqn",
+  "feature": "zenstudio:canvas/share/inspect",
+  "layer": "renderer"
+ },
+ {
+  "path": "/zenstudio/api/canvas/share/consume",
+  "method": "POST",
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:5270:150491",
+  "caller": "w0i",
+  "feature": "zenstudio:canvas/share/consume",
+  "layer": "renderer"
+ },
+ {
+  "path": "/zenstudio/api/user",
+  "method": "GET",
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:5279:32369",
+  "caller": "CCi",
+  "feature": "zenstudio:user",
+  "layer": "renderer"
+ },
+ {
+  "path": "/zenvfx/api/trpc/ZenstudioTvUsers/DecodeIDs",
+  "method": "POST",
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:5279:33129",
+  "caller": "CCi",
+  "feature": "canvas:/zenvfx/api/trpc/ZenstudioTvUsers/DecodeIDs",
+  "layer": "renderer"
+ },
+ {
+  "path": "/token/admin/pay-management",
+  "method": null,
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:5279:33184",
+  "caller": "CCi",
+  "feature": "renderer",
+  "layer": "renderer"
+ },
+ {
+  "path": "/token/user/pay-management",
+  "method": null,
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:5279:33214",
+  "caller": "CCi",
+  "feature": "renderer",
+  "layer": "renderer"
+ },
+ {
+  "path": "/zenstudio/api/getShiplyConfig",
+  "method": "GET",
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:5279:33631",
+  "caller": "ACi",
+  "feature": "zenstudio:getShiplyConfig",
+  "layer": "renderer"
+ },
+ {
+  "path": "/zenstudio/api/trpc/${e}/${t}",
+  "method": "POST",
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:5279:71155",
+  "caller": "Z2i",
+  "feature": "trpc:${e}/${t}",
+  "layer": "renderer"
+ },
+ {
+  "path": "/zenstudio/api/workflow/copy",
+  "method": null,
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:5956:147373",
+  "caller": "Ypa",
+  "feature": "zenstudio:workflow/copy",
+  "layer": "renderer"
+ },
+ {
+  "path": "/zenstudio/api/trpc/ZenvideoUserManager/GetCorporationMembers",
+  "method": "POST",
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:6097:16379",
+  "caller": "a0r",
+  "feature": "trpc:ZenvideoUserManager/GetCorporationMembers",
+  "layer": "renderer"
+ },
+ {
+  "path": "/zenstudio/api/trpc/KbPermission/${e}",
+  "method": "POST",
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:6097:18159",
+  "caller": "QAt",
+  "feature": "trpc:KbPermission/${e}",
+  "layer": "renderer"
+ },
+ {
+  "path": "/open-apis/drive/v1/files",
+  "method": "GET",
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:6180:38470",
+  "caller": "k2a",
+  "feature": "connector:lark",
+  "layer": "renderer"
+ },
+ {
+  "path": "/open-apis/wiki/v2/spaces",
+  "method": "GET",
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:6180:41855",
+  "caller": "Z0r",
+  "feature": "connector:lark",
+  "layer": "renderer"
+ },
+ {
+  "path": "/open-apis/wiki/v2/spaces/get_node",
+  "method": "GET",
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:6180:42816",
+  "caller": "O2a",
+  "feature": "connector:lark",
+  "layer": "renderer"
+ },
+ {
+  "path": "/zenstudio/api/trpc/knowledge/${e}",
+  "method": "POST",
+  "source": ".vite/renderer/main_window/assets/main-Cn3QhKuG.js:6244:137707",
+  "caller": "ZNt",
+  "feature": "trpc:knowledge/${e}",
+  "layer": "renderer"
+ },
+ {
+  "path": "https://workrally.qq.com",
+  "method": "GET(base)",
+  "source": ".vite/build/env-init.js:1:1483",
+  "caller": "env-init",
+  "feature": "server-base:online",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://workrally.testsite.woa.com",
+  "method": "GET(base)",
+  "source": ".vite/build/env-init.js:1:1512",
+  "caller": "env-init",
+  "feature": "server-base:test",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://workrally.qq.com/ps-login?source=client",
+  "method": "GET",
+  "source": ".vite/build/env-init.js:2:1228",
+  "caller": "env-init",
+  "feature": "login-page",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://workrally.qq.com/zenstudio/api/tviLoginCallback",
+  "method": "GET",
+  "source": ".vite/build/env-init.js:2:1340",
+  "caller": "env-init",
+  "feature": "login-callback",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://workrally.qq.com/api/llmproxy/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1880:10843",
+  "caller": "getLlmProxyUrl",
+  "feature": "inference-relay",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://workrally.qq.com/api/embeddingproxy/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/env-init.js:1:1850",
+  "caller": "env-init",
+  "feature": "embedding-relay",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://workrally.qq.com/api/wuji/desktopModels",
+  "method": "GET",
+  "source": ".vite/build/main.js:2001:12434",
+  "caller": "fetchDesktopModels",
+  "feature": "builtin-model-catalog",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://workrally.qq.com/api/wuji_cache/object",
+  "method": "GET",
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/index-CeU1ceKN.js:7:44385",
+  "caller": "wuji-cache",
+  "feature": "object-cache",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.wuji.qq.com/x/api/wuji_cache/object",
+  "method": "GET",
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/index-CeU1ceKN.js:7:44367",
+  "caller": "wuji-cache",
+  "feature": "object-cache",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://cache.wuji.qq.com/x/api/wuji_cache/object",
+  "method": "GET",
+  "source": ".vite/build/built-in-apps/cloud-canvas/ui/dist/assets/index-CeU1ceKN.js:7:44417",
+  "caller": "wuji-cache",
+  "feature": "object-cache",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://zenvideo.gtimg.com",
+  "method": "GET",
+  "source": ".vite/build/env-init.js:2:1811",
+  "caller": "env-init",
+  "feature": "static-cdn",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://zenvideo.gtimg.com/workrally-desktop",
+  "method": "GET",
+  "source": ".vite/build/main.js:3945:1214",
+  "caller": "updater",
+  "feature": "auto-update",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://galileotelemetry.tencent.com/collect",
+  "method": "POST",
+  "source": ".vite/build/main.js:9:5525",
+  "caller": "aegis",
+  "feature": "telemetry",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://dclfeedback-1258344701.file.myqcloud.com/*",
+  "method": "POST",
+  "source": ".vite/build/main.js:4040:13832",
+  "caller": "feedback",
+  "feature": "feedback-upload",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.lkeap.cloud.tencent.com/coding/v3/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:806391",
+  "caller": "provider:tencent-coding-plan",
+  "feature": "byok-provider:tencent-coding-plan",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://open.bigmodel.cn/api/coding/paas/v4/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:806704",
+  "caller": "provider:zhipuai-coding-plan",
+  "feature": "byok-provider:zhipuai-coding-plan",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.z.ai/api/coding/paas/v4/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:806998",
+  "caller": "provider:zai-coding-plan",
+  "feature": "byok-provider:zai-coding-plan",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://coding.dashscope.aliyuncs.com/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:807279",
+  "caller": "provider:alibaba-coding-plan-cn",
+  "feature": "byok-provider:alibaba-coding-plan-cn",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.kimi.com/coding/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:807570",
+  "caller": "provider:kimi-for-coding",
+  "feature": "byok-provider:kimi-for-coding",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.lkeap.cloud.tencent.com/plan/v3/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:807837",
+  "caller": "provider:tencent-token-plan",
+  "feature": "byok-provider:tencent-token-plan",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:808142",
+  "caller": "provider:alibaba-token-plan-cn",
+  "feature": "byok-provider:alibaba-token-plan-cn",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://token-plan-cn.xiaomimimo.com/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:808474",
+  "caller": "provider:xiaomi-token-plan-cn",
+  "feature": "byok-provider:xiaomi-token-plan-cn",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://tokenhub.tencentmaas.com/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:808755",
+  "caller": "provider:tencent-tokenhub",
+  "feature": "byok-provider:tencent-tokenhub",
+  "layer": "main-process"
+ },
+ {
+  "path": "${serverUrl}/api/embeddingproxy/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:809364",
+  "caller": "provider:official-embedding",
+  "feature": "byok-provider:official-embedding",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.deepseek.com/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:809664",
+  "caller": "provider:deepseek",
+  "feature": "byok-provider:deepseek",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.moonshot.cn/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:809909",
+  "caller": "provider:moonshotai-cn",
+  "feature": "byok-provider:moonshotai-cn",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:810153",
+  "caller": "provider:zhipuai",
+  "feature": "byok-provider:zhipuai",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.z.ai/api/paas/v4/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:810413",
+  "caller": "provider:zai",
+  "feature": "byok-provider:zai",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:810664",
+  "caller": "provider:alibaba-cn",
+  "feature": "byok-provider:alibaba-cn",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.minimaxi.com/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:810944",
+  "caller": "provider:minimax-cn",
+  "feature": "byok-provider:minimax-cn",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.stepfun.com/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:811206",
+  "caller": "provider:stepfun",
+  "feature": "byok-provider:stepfun",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.xiaomimimo.com/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:811469",
+  "caller": "provider:xiaomi",
+  "feature": "byok-provider:xiaomi",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.openai.com/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:811722",
+  "caller": "provider:openai",
+  "feature": "byok-provider:openai",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.anthropic.com/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:811976",
+  "caller": "provider:anthropic",
+  "feature": "byok-provider:anthropic",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:812253",
+  "caller": "provider:google-gemini",
+  "feature": "byok-provider:google-gemini",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.x.ai/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:812691",
+  "caller": "provider:xai",
+  "feature": "byok-provider:xai",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.llama.com/compat/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:812918",
+  "caller": "provider:llama",
+  "feature": "byok-provider:llama",
+  "layer": "main-process"
+ },
+ {
+  "path": "http://localhost:11434/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:813166",
+  "caller": "provider:ollama",
+  "feature": "byok-provider:ollama",
+  "layer": "main-process"
+ },
+ {
+  "path": "https://api.example.com/v1/chat/completions",
+  "method": "POST",
+  "source": ".vite/build/main.js:1698:813392",
+  "caller": "provider:custom",
+  "feature": "byok-provider:custom",
+  "layer": "main-process"
+ }
+]

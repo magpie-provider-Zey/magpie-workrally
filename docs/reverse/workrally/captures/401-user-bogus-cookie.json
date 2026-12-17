@@ -1,0 +1,19 @@
+{
+  "name": "401-user-bogus-cookie",
+  "status": 200,
+  "response_headers": {
+    "Date": "Fri, 11 Dec 2026 07:35:50 GMT",
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": "54",
+    "Connection": "keep-alive",
+    "X-DNS-Prefetch-Control": "off",
+    "Strict-Transport-Security": "max-age=5184000; preload",
+    "X-Download-Options": "noopen",
+    "X-Content-Type-Options": "nosniff",
+    "X-XSS-Protection": "1; mode=block",
+    "Vary": "Accept-Encoding",
+    "Cache-control": "no-store",
+    "X-Trace-Id": "222dd9df9f03412995477281d88b64f9"
+  },
+  "body": "{\"code\":401,\"msg\":\"登录失效，请重新登录！\"}"
+}

@@ -1,0 +1,316 @@
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "userInfo": {
+      "profile": {
+        "status": 0,
+        "nickname": "baijiu",
+        "avatar": "",
+        "cell": "",
+        "ecell": "",
+        "platform": "corporation",
+        "uid": "01em80qfviehwsohoben39q",
+        "register_time": "2026-12-11 14:58:31",
+        "register_from": "",
+        "gender": 0,
+        "tvid": "",
+        "ad_source": "",
+        "ad_click_info": "",
+        "account_type": 0
+      },
+      "customized_info": {
+        "asset_searching": {
+          "auto_cut": false
+        },
+        "corp": {
+          "brand": {
+            "hide": false,
+            "logo": "",
+            "white_logo": ""
+          }
+        },
+        "create": {
+          "btn_auto_package": {
+            "hide": true
+          },
+          "btn_batch_video": {
+            "hide": true
+          },
+          "btn_carry_video": {
+            "hide": true
+          },
+          "btn_clear_watermark": {
+            "hide": false
+          },
+          "btn_live": {
+            "corner_mark": {
+              "hide": false
+            },
+            "hide": true
+          },
+          "btn_new_project": {
+            "hide": false
+          },
+          "btn_search_asset": {
+            "hide": false
+          },
+          "btn_sub_title": {
+            "corner_mark": {
+              "hide": false
+            },
+            "hide": false
+          },
+          "btn_text_to_video": {
+            "hide": false
+          },
+          "btn_text_to_video_v2": {
+            "hide": true
+          },
+          "btn_video_tag": {
+            "hide": true
+          },
+          "eBusiness_video_review": {
+            "hide": true
+          },
+          "eBusiness_video_upload": {
+            "hide": true
+          },
+          "strip_removal": {
+            "hide": true
+          },
+          "tag_material_upload": {
+            "hide": true
+          }
+        },
+        "creator": {
+          "militaryAssets": {
+            "hide": true
+          },
+          "subtitleCalibration": {
+            "hide": true
+          }
+        },
+        "home": {
+          "bottom_hide": false,
+          "menu_about": {
+            "hide": false,
+            "link": "",
+            "text": ""
+          },
+          "menu_address": {
+            "hide": false,
+            "text": ""
+          },
+          "menu_asset": {
+            "hide": false,
+            "link": "",
+            "text": ""
+          },
+          "menu_customer_service": {
+            "hide": false,
+            "text": ""
+          },
+          "menu_daynight": {
+            "hide": false,
+            "link": ""
+          },
+          "menu_dev_platform": {
+            "hide": false,
+            "link": "",
+            "text": ""
+          },
+          "menu_help": {
+            "hide": false,
+            "text": ""
+          },
+          "menu_icp": {
+            "hide": false,
+            "text": ""
+          },
+          "menu_index": {
+            "hide": false,
+            "link": "",
+            "text": ""
+          },
+          "menu_keyboard": {
+            "hide": false
+          },
+          "menu_logo": {
+            "hide": false,
+            "link": "",
+            "use_private_folder": false
+          },
+          "menu_prices": {
+            "hide": false,
+            "link": "",
+            "text": ""
+          },
+          "menu_qr_code": {
+            "hide": false,
+            "use_private_folder": false
+          },
+          "menu_task": {
+            "hide": false
+          },
+          "menu_upgrade": {
+            "hide": false
+          },
+          "menu_user": {
+            "hide": false,
+            "versions": {
+              "hide": false
+            }
+          },
+          "top_hide": false
+        },
+        "index_dns": "",
+        "my_account": {
+          "account_info": {
+            "hide": false
+          },
+          "tabBar": {
+            "hide": false,
+            "my_order": {
+              "hide": true
+            }
+          }
+        },
+        "my_projects": {
+          "delete_video_button": {
+            "hide": false
+          },
+          "tabBar": {
+            "hide": false,
+            "jd_video": {
+              "hide": true
+            },
+            "live": {
+              "hide": false
+            },
+            "video": {
+              "hide": false
+            }
+          }
+        },
+        "my_team": {
+          "tabBar": {
+            "assets": {
+              "hide": true
+            },
+            "orders": {
+              "hide": true
+            },
+            "paikeManage": {
+              "hide": true
+            },
+            "paikeSourceMaterial": {
+              "hide": true
+            },
+            "video_review": {
+              "hide": true
+            }
+          },
+          "team_info": {
+            "hide": false
+          },
+          "upgrade": {
+            "hide": false
+          }
+        },
+        "pop_menu": {
+          "hide": false,
+          "sub_asset": {
+            "hide": false,
+            "text": ""
+          },
+          "sub_clip": {
+            "hide": true,
+            "text": ""
+          },
+          "sub_create": {
+            "hide": false,
+            "text": ""
+          },
+          "sub_me": {
+            "hide": false,
+            "text": ""
+          },
+          "sub_team": {
+            "hide": false,
+            "text": ""
+          },
+          "sub_video": {
+            "hide": false,
+            "text": ""
+          }
+        },
+        "price_label_hide": false,
+        "private_folder": "zenvideo/",
+        "subtitle": {
+          "guide": {
+            "hide": false
+          },
+          "price": {
+            "hide": false
+          }
+        },
+        "themes": {
+          "dark": "zenvideo-black",
+          "light": "zenvideo-white"
+        },
+        "tool_airepaint": {
+          "expired": 0,
+          "hide": true
+        },
+        "tool_coloring": {
+          "expired": 0,
+          "hide": true
+        },
+        "version": "1.0.1",
+        "desktop": {
+          "hide": false
+        }
+      },
+      "corp": {
+        "id": "3wmxy08kjt7tku6h5ne47pg",
+        "name": "178****4697的企业",
+        "self": {
+          "id": "01em80qfviehwsohoben39q",
+          "name": "baijiu",
+          "role": 2,
+          "cell": "178******97",
+          "avatar": "",
+          "storage_size": "0",
+          "add_time": "",
+          "can_publish_as_corporation": false,
+          "inner_role": 0,
+          "hr_staff_name": "",
+          "hr_org_id": "",
+          "is_primary_admin": false,
+          "login_auth_type": 0,
+          "login_auth_admin": [],
+          "remark": "",
+          "real_name_status": 0
+        },
+        "confirming": [],
+        "members": [],
+        "logo": "",
+        "storage": "2199023255552",
+        "member_count": 1,
+        "can_publish_as_corporation": true,
+        "max_member_count": 10,
+        "should_paid": true,
+        "paid_resource_types": {
+          "live": true,
+          "live_takeover": true
+        },
+        "corp_type": 11,
+        "status": 1,
+        "settle_type": 0
+      },
+      "toggles": {},
+      "is_insight": false
+    }
+  }
+}

@@ -1,0 +1,9 @@
+model	declared	requested	finish_reason	achieved	elapsed	state
+doubao-seed-2-0-lite-260428	128000	128000	length	33115	332.93	server_truncated
+hy4-flash	64000	64000	stop	19499	82.42	natural_stop
+deepseek-v4.1-flash-official	128000	128000	length	128000	244.84	declared_reached
+hy4	64000	64000	length	64000	453.2	declared_reached
+MiniMax-M4	60000	60000	length	60000	304.13	declared_reached
+minimax-m3-external	128000	128000	length	128000	969.7	declared_reached
+glm-5.3-flash-external	128000	128000	stop	107888	1158.82	natural_stop
+glm-5.3-external	128000	32000	length	32000	599.72	declared_not_verified
