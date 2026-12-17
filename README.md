@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/icon.png" width="112" alt="WorkRally">
+
 # WorkRally for magpie
 
 ### 纯 HTTP 接入 WorkRally：浏览器登录、Cookie 导入、聊天、生图/视频/TTS、嵌入/重排与真实额度卡片。
