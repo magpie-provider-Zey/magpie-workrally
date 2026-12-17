@@ -16,7 +16,7 @@
 | 错误语义：`{code:"401"}`→登录失效；402/额度→`insufficient_quota`；429 限流（`chat-protocol.md` §1） | `src/http.mjs:150`（`failureFromResponse`）、`src/http.mjs:193`（`businessFailureOf`）、`src/http.mjs:231`（`errorResponse`） | 一致 | 不动 |
 | HTTP 200 且 body 含业务错误码时不算成功（skill 6.6 第 7 条） | `src/http.mjs:193`（`businessFailureOf`）、`index.mjs:36`（`mappedEnvelope`）、`src/chat.mjs:43`（`isBusinessFailure`） | 不一致（0.1.5 只认 401/402/403/429，其它错误码当成功透传） | 已改：`code`/`retCode` 非 0 或 `error.message` 非空按语义转码；未命中转 502 并附原文 |
 | 所有账号失效文案固定「所有账号已退出登录，请重新登录」（skill 6.6 第 4 条） | `src/http.mjs:4`（`ERROR_TEXT.signInMissing`/`signInExpired`）、`index.mjs:58`、`index.mjs:142-149` | 不一致（0.1.5 文案带渠道名） | 已改：缺少账号与上游 401 都返回固定文案 + `X-Magpie-Sign-In: expired` |
-| 上游返回的 `model` 与请求不一致时不阻断（宿主规则） | `src/chat.mjs:81`（原样透传） | 一致 | 不动 |
+| 上游返回的 `model` 与请求不一致时不阻断（宿主规则），且不能泄漏 raw id | `src/echo-model.mjs`（`rewriteModelField`/`rewriteModelResponse`/`deferredRewriteResponse`）、`src/chat.mjs` | 不一致（0.2.0 只改写等价回声，未知标签透传） | 已改（0.2.1）：JSON 与 SSE 响应里的 `model` 一律改写为请求的公开模型 id；按首块内容识别 JSON/SSE，不依赖 content-type；非 text/event-stream 分支不缓冲整条流，嗅探 100ms 超时后加 250ms 延迟窗口，未关闭流及时返回（SSE 立即流式改写，完整 JSON 立即校验业务错误并改写；延迟窗口内到达的完整 JSON/HTTP 200 业务错误同样走 `inspectJson`；延迟到达的完整 JSON 嗅到即解析、结束并取消上游）；SSE 无 model 改写时逐字节透传，保留 `[DONE]` 与非数据行；纯文本（含 `data:`/`:` 开头普通文本）原样透传、不追加 `[DONE]`，未关闭纯文本流在 `sniffTimeoutMs` 后直接透传已缓冲内容与余流（不等 64 字节或 close）；清理 `x-workrally-upstream-model`、`x-upstream-model` |
 
 ## 2. 模型目录与检索通道
 
@@ -25,15 +25,15 @@
 | 聊天目录 `GET /api/wuji/desktopModels`，响应是数组或 `{data:[...]}`，无分页（`models.md` §1.1、§1.2、§1.6） | `src/models.mjs:226`（`fetchChatModels`） | 一致 | 不动 |
 | 目录只读 `inputPricePerM`；`outputPricePerM`/`cacheReadPricePerM`/`cacheWritePricePerM` 客户端不读（`models.md` §1.3） | `src/models.mjs:83`（`freeMarkOf`） | 一致 | 不动：只保留 `inputPricePerM === 0` 时 `free: true`，不输出价格 |
 | `reasoning_effort` 白名单 `minimal/low/medium/high/xhigh/max`，去重（`models.md` §1.4） | `src/models.mjs:89`（`reasoningEffortsOf`） | 一致 | 无合法档位时给 `reasoning: false` |
-| 显示名取 `web_show_name`、`name`、`en_name`、描述；超长名称不截断（skill 4.4 第 5 条） | `src/models.mjs:65`（`modelNameOf`） | 不一致（0.1.5 用 `firstSentence` 在 `。！？!?` 与换行处截断） | 已改：描述整段保留；可读 id 直接当名称；不可读 id 无名称才加 `tag: "未命名"` |
-| 聊天模型缺 `contextLength`/`maxOutputTokens` 时宿主没有 `disabled` 字段 | `src/models.mjs:102`（`chatModelEntry`）、`src/models.mjs:128-131`（保守值与 tag） | 一致 | 保守值 `32000/4096` + `tag: "限额未实测"` |
-| 聊天模型计费展示（skill 4.4 第 12 条） | `src/models.mjs:127-131` | 用 `rate` 显示倍率 | 已改：`rate = max(inputPricePerM / 66.66, 0.01)`，与客户端一致；`free: true` 不给 `rate`；`tag` 只剩 `未命名` 与 `限额未实测` |
-| `capabilities.attachment` 没有逆向依据（skill 4.4 第 17 条） | `src/models.mjs:119-124`（聊天）、`src/models.mjs:150-154`（嵌入）、`src/models.mjs:168-175`（音频）、`src/models.mjs:192-211`（图像/视频） | 不一致（0.1.6 全类型写 `attachment: false`） | 已改：删除该字段；宿主未声明即不在能力里 |
-| 输出上限与视觉能力按实测（`acceptance.md` 第 8 行） | `src/models.mjs:22`（`MEASURED_OUTPUT_TOKENS`）、`src/models.mjs:33`（`MEASURED_VISION`） | 一致 | 不动 |
-| 目录总数：8 聊天 + 24 图像 + 30 视频 + 2 TTS + 3 嵌入 = 67（`task-models.md` §3.1–§3.3、`models.md` §2.2） | `src/models.mjs:260`（`listModels`） | 不一致（0.1.5 缺嵌入 3 条，总数 64） | 已改：`listModels` 恒并入 3 条嵌入；任务目录失败时回退 11 条 |
-| 嵌入通道 `POST ${server}/api/embeddingproxy/embeddings`，Cookie 鉴权，默认 `text-embedding-ada-002`；目录 3 个模型（`models.md` §2.2、§4） | `src/models.mjs:144`（`embeddingModelEntry`）、`src/models.mjs:159`（`embeddingModels`）、`src/retrieval.mjs:54`（`embeddings`）、`index.mjs:71` | 不一致（0.1.5 没有嵌入通道） | 已改：3 条模型写 `capabilities.output = {embedding:true, text:false}`、`api.url = "/v1/embeddings"`；`index.mjs` 分派 |
-| embeddings 响应形状 `{object, data:[{object:"embedding", index, embedding}], model, usage:{prompt_tokens,total_tokens}}`（本机实测 2026-12-11） | `src/retrieval.mjs:30`（`embeddingDataOf`）、`src/retrieval.mjs:40`（`embeddingUsageOf`） | 新增 | 已实现：`object` 归一为 `list`；`usage` 有则原样转，无则不给；空数据或非法向量转 502 |
-| `bge-large-zh` 上游返回 `object:"embedding"`、`model:"default"`、1024 维（实测） | `src/retrieval.mjs:49`（`embeddingModelOf`） | 新增 | 已实现：`object` 归一为 `list`，`model` 反映上游原文 |
+| 显示名取 `web_show_name`、`name`、`en_name`、描述；超长名称不截断（skill 4.4 第 5 条） | `src/models.mjs`（`modelNameOf`、`chatModelEntry`、`taskModelEntry`）、`src/model-ids.mjs`（`registerModel`） | 不一致（0.1.5 用 `firstSentence` 在 `。！？!?` 与换行处截断） | 已改：描述整段保留；可读 id 直接当名称；不可读 id 无名称时生成不含 raw id 的 `unnamed-model-<hash>` / `Unnamed Model <hash>` 并加 `未命名` tag；显示名包含公开 id 字母数字；后续拿到显示名时刷新公开 id 与名称使 name/id 一致 |
+| 聊天模型缺 `contextLength`/`maxOutputTokens` 时宿主没有 `disabled` 字段 | `src/models.mjs`（`chatModelEntry`、`normalizedContextLimit`、`composeTag`） | 一致 | 缺限额用保守值 `32000/4096` 并标 `限额未实测`；真实上下文 ≥1,000,000 统一写 1,000,000，<1M 保留真实值并带 `Math.round(context/1000)+"K"` tag（与宿主公式一致，999999→1000K；与原 tag 合并后按 code point ≤16 字，绝不切孤立代理对）；缺真实上下文时不伪造 K tag |
+| 聊天模型计费展示（skill 4.4 第 12 条） | `src/models.mjs`（`priceMarkOf`、`composeTag`） | 用 `rate` 显示倍率 | 已改：`rate = max(inputPricePerM / 66.66, 0.01)`，与客户端一致；`free: true` 不给 `rate`；`tag` 由上下文 K 值、`未命名`、`限额未实测` 组合 |
+| `capabilities.attachment` 没有逆向依据（skill 4.4 第 17 条） | `src/models.mjs`（聊天、嵌入、音频、图像/视频） | 不一致（0.1.6 全类型写 `attachment: false`） | 已改：删除该字段；宿主未声明即不在能力里 |
+| 输出上限与视觉能力（`acceptance.md` 第 8 行） | `src/models.mjs`（`chatModelEntry`、`MEASURED_VISION`） | 不一致（0.2.0 用实测截断值覆盖目录输出上限） | 已改（0.2.1）：输出上限取上游目录 `maxOutputTokens`（有值才写，缺值用保守值）；视觉保留实测覆盖 |
+| 目录总数：8 聊天 + 24 图像 + 30 视频 + 2 TTS + 3 嵌入 = 67（`task-models.md` §3.1–§3.3、`models.md` §2.2） | `src/models.mjs`（`listModels`、`fetchChatModels`、`fetchTaskModels`） | 不一致（0.1.5 缺嵌入 3 条，总数 64；0.2.0 未过滤 `auto` 与行级禁用项） | 已改：`listModels` 恒并入 3 条嵌入；任务目录失败时回退 11 条；跳过 `id === "auto"` 与行级禁用字段，过滤为空只放宽账号/套餐门槛，不回放显式禁用/不可用条目与 auto（本渠道无套餐字段时按空目录报错） |
+| 嵌入通道 `POST ${server}/api/embeddingproxy/embeddings`，Cookie 鉴权，默认 `text-embedding-ada-002`；目录 3 个模型（`models.md` §2.2、§4） | `src/models.mjs`（`embeddingModelEntry`、`embeddingModels`）、`src/retrieval.mjs`（`embeddings`）、`index.mjs` | 不一致（0.1.5 没有嵌入通道） | 已改：3 条模型写 `capabilities.output = {embedding:true, text:false}`、`api.url = "/v1/embeddings"`，不满 1M 带 K tag（8K/1K/8K）；`index.mjs` 分派 |
+| embeddings 响应形状 `{object, data:[{object:"embedding", index, embedding}], model, usage:{prompt_tokens,total_tokens}}`（本机实测 2026-12-11） | `src/retrieval.mjs`（`embeddingDataOf`、`embeddingUsageOf`） | 新增 | 已实现：`object` 归一为 `list`；`usage` 有则原样转，无则不给；空数据或非法向量转 502 |
+| `bge-large-zh` 上游返回 `object:"embedding"`、`model:"default"`、1024 维（实测） | `src/retrieval.mjs`（`embeddingModelOf`） | 新增 | 已实现：`object` 归一为 `list`，`model` 一律回显请求的公开模型 id（不再透传上游原文） |
 | rerank 通道 `POST ${server}/api/embeddingproxy/rerank`，body `{query, documents}`，无 `model` 参数（`models.md` §4） | `src/retrieval.mjs:100`（`rerank`）、`index.mjs:72` | 不一致（0.1.5 未实现） | 已改：宿主 `/v1/rerank` 转上游；不作为模型条目；`docs/parity.md` 写「宿主支持 /v1/rerank，上游按通道调用，无模型 id」 |
 | rerank 响应 `{results:[{index, relevance_score}]}`（skill 1.6） | `src/retrieval.mjs:84`（`rerankRowsOf`）、`src/retrieval.mjs:91`（`rerankResultOf`） | 新增 | 已实现；成功响应未实测（见 §6） |
 | 任务目录能力 1/2、4/5/6/16/19/101、12/106；能力 14/15 不列出（宿主无对应输出类型，`task-models.md` §3.3） | `src/config.mjs:1-14`（`CAPABILITIES`）、`src/models.mjs:178`（`taskModelEntry`）、`src/tasks.mjs:480`、`src/tasks.mjs:568` | 不一致（0.1.5 在 `models.mjs`、`tasks.mjs`、测试与 check 各写一份能力码） | 已改：能力码与端点路径只在 `src/config.mjs`；`models.mjs`、`tasks.mjs`（生图取 `CAPABILITIES.image`、视频取 `CAPABILITIES.video`，查询结果只用于按模型 id 查分辨率）、`tests`、`scripts/check.mjs` 全部从它读取 |
@@ -126,10 +126,11 @@
 
 - `x-magpie-effort` → `reasoning_effort` 未实测：聊天调用返回 402 `insufficient_quota`。
 - rerank 成功响应未实测：上游 `venus.skill-reranker` 连接被拒。
-- 嵌入模型 `limit.output` 写 1：嵌入没有生成 token 上限，该值只满足宿主字段必填；`limit.context` 取模型公开规格（ada-002 8191、3-small 8191、bge-large-zh 512），未实测。
+- 嵌入模型 `limit.output` 写 1：嵌入没有生成 token 上限，该值只满足宿主字段必填；`limit.context` 取模型公开规格（ada-002 8191、3-small 8191、bge-large-zh 512），未实测；不满 1M 按上下文规则带 K tag（8K/1K/8K）。
 - `-external` 模型带档位是刻意保留的原生差异。
 - 聊天模型输出 `rate = max(inputPricePerM / 66.66, 0.01)`，与客户端显示公式一致（`main-Cn3QhKuG.js:5272:57855`、`:57873`）；不输出 `cost`（宿主按美元/百万 token 渲染，单位不同）。
-- 计费展示：聊天模型用 `rate`（`inputPricePerM / 66.66`，保留两位），`free` 模型不给 `rate`；`tag` 只剩 `未命名` 与 `限额未实测`。
+- 计费展示：聊天模型用 `rate`（`inputPricePerM / 66.66`，保留两位），`free` 模型不给 `rate`；`tag` 由上下文 K 值（宿主公式 `Math.round(context/1000)+"K"`）、`未命名`、`限额未实测` 组合，按 code point 总长 ≤16 字且不切孤立代理对。
+- 聊天响应首块嗅探上限 100ms、延迟窗口 250ms：窗口内到达的完整 JSON 与 HTTP 200 业务错误仍按主路径转码（401/403 等）；窗口后到达的完整 JSON 嗅到即解析、结束并取消上游，不再等流 close；纯文本（含 `data:`/`:` 开头）原样透传、不追加 `[DONE]`，未关闭纯文本流在 `sniffTimeoutMs` 后直接透传已缓冲内容与余流，不等 64 字节或 close。
 
 ## 7. 插件级真实调用（0.1.6，未落宿主）
 

@@ -371,22 +371,148 @@ if (existsSync(desktopFixture) && existsSync(taskFixture)) {
       "缺限额的聊天模型给保守值并标限额未实测",
       `实际 ${JSON.stringify({ limit: unmeasured.limit, tag: unmeasured.tag })}`,
     )
-    const unnamedEntries = builtModels.filter((entry) => entry.tag === "未命名")
-    const unnamedReadableIds = unnamedEntries.filter((entry) => !modelsModule._internal.isOpaqueId(entry.id))
-    const missingTagIds = builtModels.filter(
-      (entry) => entry.name === entry.id && modelsModule._internal.isOpaqueId(entry.id) && entry.tag !== "未命名",
+    const millionCheck = modelsModule._internal.chatModelEntry({ id: "million-check-model", contextLength: 1048576, maxOutputTokens: 1000 })
+    expect(
+      millionCheck.limit?.context === 1000000 && !("tag" in millionCheck),
+      "上下文 >=1,000,000 归一为 1,000,000 且不带上下文 tag",
+      `实际 ${JSON.stringify({ limit: millionCheck.limit, tag: millionCheck.tag })}`,
+    )
+    const belowMillion = modelsModule._internal.chatModelEntry({ id: "below-million-check", contextLength: 400000, maxOutputTokens: 1000 })
+    expect(
+      belowMillion.limit?.context === 400000 && belowMillion.tag === "400K",
+      "上下文 <1M 保留真实值并带 K 值 tag",
+      `实际 ${JSON.stringify({ limit: belowMillion.limit, tag: belowMillion.tag })}`,
+    )
+    const boundaryTag = modelsModule._internal.chatModelEntry({ id: "boundary-tag-check", contextLength: 999999, maxOutputTokens: 1000 })
+    expect(
+      boundaryTag.limit?.context === 999999 && boundaryTag.tag === "1000K",
+      "K tag 按宿主公式 Math.round(context/1000)+K：999999 显示 1000K",
+      `实际 ${JSON.stringify({ limit: boundaryTag.limit, tag: boundaryTag.tag })}`,
+    )
+    const roundTag = modelsModule._internal.chatModelEntry({ id: "round-tag-check", contextLength: 999499, maxOutputTokens: 1000 })
+    expect(
+      roundTag.limit?.context === 999499 && roundTag.tag === "999K",
+      "K tag 按宿主公式四舍五入：999499 显示 999K",
+      `实际 ${JSON.stringify({ limit: roundTag.limit, tag: roundTag.tag })}`,
+    )
+    const tinyTag = modelsModule._internal.chatModelEntry({ id: "tiny-tag-check", contextLength: 512, maxOutputTokens: 1000 })
+    expect(
+      tinyTag.limit?.context === 512 && tinyTag.tag === "1K",
+      "K tag 边界：512 按 Math.round 显示 1K",
+      `实际 ${JSON.stringify({ limit: tinyTag.limit, tag: tinyTag.tag })}`,
+    )
+    const mergedTag = modelsModule._internal.chatModelEntry({ id: "kqu2ixwuz3", contextLength: 400000, maxOutputTokens: 1000 })
+    expect(
+      mergedTag.tag === "400K · 未命名" && [...mergedTag.tag].length <= 16 && !mergedTag.id.includes("kqu2ixwuz3") && !mergedTag.name.includes("kqu2ixwuz3"),
+      "上下文 tag 与未命名合并且不露 raw id",
+      `实际 ${JSON.stringify({ id: mergedTag.id, name: mergedTag.name, tag: mergedTag.tag })}`,
+    )
+    const emojiTag = modelsModule._internal.composeTag([`${"a".repeat(14)}😀bc`])
+    const emojiTagOk =
+      emojiTag === `${"a".repeat(14)}😀b` &&
+      [...emojiTag].length === 16 &&
+      !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(emojiTag)
+    expect(
+      emojiTagOk,
+      "composeTag 按 code point 截断到 16 字且不切孤立代理对",
+      `实际 ${JSON.stringify(emojiTag)}`,
+    )
+    const noContext = modelsModule._internal.chatModelEntry({ id: "no-context-check", maxOutputTokens: 1000 })
+    expect(
+      noContext.limit?.context === 32000 && noContext.tag === modelsModule._internal.unmeasuredLimitTag,
+      "缺真实上下文时不伪造 K tag",
+      `实际 ${JSON.stringify({ limit: noContext.limit, tag: noContext.tag })}`,
+    )
+    const tagPartsOf = (tag) =>
+      String(tag ?? "")
+        .replace(/ · /g, "·")
+        .split("·")
+        .filter(Boolean)
+    const tagGrammarOk = (entry) => {
+      if (!("tag" in entry)) return true
+      if (typeof entry.tag !== "string" || entry.tag.length === 0 || [...entry.tag].length > modelsModule._internal.maxTagLength) return false
+      const parts = tagPartsOf(entry.tag)
+      if (parts.length === 0) return false
+      const rest = /^\d+K$/.test(parts[0]) ? parts.slice(1) : parts
+      if (parts.length === 1 && rest.length === 0) return true
+      return rest.length > 0 && rest.every((part) => part === modelsModule._internal.unnamedTag || part === modelsModule._internal.unmeasuredLimitTag)
+    }
+    const unnamedEntries = builtModels.filter((entry) => tagPartsOf(entry.tag).includes(modelsModule._internal.unnamedTag))
+    const unnamedLeaks = unnamedEntries.filter(
+      (entry) => entry.name === entry.apiId || entry.id === entry.apiId || entry.name.includes(entry.apiId) || entry.id.includes(entry.apiId),
     )
     expect(
-      unnamedEntries.every((entry) => modelsModule._internal.isOpaqueId(entry.id)),
-      "未命名条目的 id 都满足 isOpaqueId",
-      `可读 id 被标未命名：${unnamedReadableIds.map((entry) => entry.id).slice(0, 5).join("、")}`,
+      unnamedLeaks.length === 0,
+      "未命名条目的公开 id 与名称不泄漏 raw id",
+      `泄漏：${unnamedLeaks.map((entry) => entry.id).slice(0, 5).join("、")}`,
+    )
+    const rawLeaks = builtModels.filter(
+      (entry) => entry.apiId && entry.apiId !== entry.id && (entry.id.includes(entry.apiId) || entry.name.includes(entry.apiId)),
     )
     expect(
-      missingTagIds.length === 0,
-      "不可读 id 无名称时带未命名 tag",
-      `缺少 tag：${missingTagIds.map((entry) => entry.id).slice(0, 5).join("、")}`,
+      rawLeaks.length === 0,
+      "公开 id 与名称不含 raw id",
+      `泄漏：${rawLeaks.map((entry) => `${entry.id}<-${entry.apiId}`).slice(0, 5).join("、")}`,
+    )
+    const alnum = (value) => String(value).toLowerCase().replace(/[^0-9a-z]/g, "")
+    const nameMismatches = builtModels.filter((entry) => !alnum(entry.name).includes(alnum(entry.id)))
+    expect(
+      nameMismatches.length === 0,
+      "显示名包含公开 id 字母数字",
+      `不一致：${nameMismatches.map((entry) => `${entry.id}≠${entry.name}`).slice(0, 5).join("、")}`,
+    )
+    expect(
+      builtModels.every(tagGrammarOk),
+      "模型 tag 仅由上下文 K 值、未命名、限额未实测组合且不超过 16 字",
+      `异常：${JSON.stringify(builtModels.filter((entry) => !tagGrammarOk(entry)).map((entry) => [entry.id, entry.tag]).slice(0, 5))}`,
     )
     expect(builtModels.every((entry) => typeof entry.name === "string" && entry.name.trim().length > 0), "运行时每条名称非空", "宿主按 name 显示")
+    const chatRowById = Object.fromEntries(chatRows.map((row) => [publicModelIdOf(row.id), row]))
+    const contextMismatches = chatBuilt.filter((entry) => {
+      const row = chatRowById[entry.id]
+      const sourceContext = Number(row?.contextLength)
+      const expectedContext = !(Number.isInteger(sourceContext) && sourceContext > 0)
+        ? 32000
+        : sourceContext >= 1000000
+          ? 1000000
+          : sourceContext
+      return entry.limit?.context !== expectedContext
+    })
+    expect(
+      contextMismatches.length === 0,
+      "聊天模型上下文 limit：满 1M 归一为 1,000,000，不满 1M 保留真实值",
+      `不一致：${contextMismatches.map((entry) => `${entry.id}=${entry.limit?.context}`).slice(0, 5).join("、")}`,
+    )
+    const contextTagMismatches = chatBuilt.filter((entry) => {
+      const row = chatRowById[entry.id]
+      const sourceContext = Number(row?.contextLength)
+      if (Number.isInteger(sourceContext) && sourceContext >= 1000000) return "tag" in entry
+      if (Number.isInteger(sourceContext) && sourceContext > 0) return entry.tag !== `${Math.round(sourceContext / 1000)}K`
+      return !String(entry.tag ?? "").includes(modelsModule._internal.unmeasuredLimitTag)
+    })
+    expect(
+      contextTagMismatches.length === 0,
+      "聊天模型上下文 tag：<1M 带 K 值，>=1M 不带上下文 tag",
+      `不一致：${contextTagMismatches.map((entry) => `${entry.id}=${entry.tag}`).slice(0, 5).join("、")}`,
+    )
+    const expectedEmbeddingTags = {
+      "text-embedding-ada-002": "8K",
+      "bge-large-zh": "1K",
+      "text-embedding-3-small": "8K",
+    }
+    expect(
+      embeddingBuilt.every((entry) => entry.tag === expectedEmbeddingTags[entry.id]),
+      "嵌入模型不满 1M 带 K 值上下文 tag",
+      `实际 ${JSON.stringify(embeddingBuilt.map((entry) => [entry.id, entry.tag]))}`,
+    )
+    expect(
+      modelsModule._internal.rowUnavailable({ is_enable: false }) &&
+        modelsModule._internal.rowUnavailable({ disabled: true }) &&
+        modelsModule._internal.rowUnavailable({ visible: false }) &&
+        !modelsModule._internal.rowUnavailable({ is_enable: true, visible: true }),
+      "行级可用性字段可判定",
+      "is_enable/disabled/visible 行级字段过滤",
+    )
     const rateMismatches = chatBuilt.filter((entry) => (expectedRateById[entry.id] === undefined ? "rate" in entry : entry.rate !== expectedRateById[entry.id]))
     expect(
       rateMismatches.length === 0,
@@ -400,13 +526,13 @@ if (existsSync(desktopFixture) && existsSync(taskFixture)) {
       `实际 ${JSON.stringify(chatBuilt.map((entry) => [entry.id, entry.free === true, entry.rate]))}`,
     )
     expect(
-      chatBuilt.every((entry) => entry.free !== true || (!("rate" in entry) && !("tag" in entry))),
-      "免费聊天模型不带 rate 与 tag",
+      chatBuilt.every((entry) => entry.free !== true || !("rate" in entry)),
+      "免费聊天模型不带 rate",
       `实际 ${JSON.stringify(chatBuilt.filter((entry) => entry.free === true).map((entry) => [entry.id, entry.rate, entry.tag]))}`,
     )
     expect(
-      chatBuilt.every((entry) => !("tag" in entry) || entry.tag === modelsModule._internal.unmeasuredLimitTag || entry.tag === modelsModule._internal.unnamedTag),
-      "聊天模型不输出积分计费 tag",
+      chatBuilt.every((entry) => !String(entry.tag ?? "").includes("积分")),
+      "聊天模型 tag 不含积分计费字样",
       `实际 ${JSON.stringify(chatBuilt.filter((entry) => "tag" in entry).map((entry) => [entry.id, entry.tag]))}`,
     )
     expect(
@@ -415,9 +541,12 @@ if (existsSync(desktopFixture) && existsSync(taskFixture)) {
       "宿主未声明即不在能力里",
     )
     expect(
-      built["MiniMax-M4"]?.name === "MiniMax-M4" && built["MiniMax-M4"]?.rate === 0.08 && !built["MiniMax-M4"]?.tag,
-      "MiniMax-M4 正常显示名称且带倍率 0.08",
-      `实际：${built["MiniMax-M4"]?.name} / ${built["MiniMax-M4"]?.rate} / ${built["MiniMax-M4"]?.tag}`,
+      built["MiniMax-M4"]?.name === "MiniMax-M4" &&
+        built["MiniMax-M4"]?.rate === 0.08 &&
+        built["MiniMax-M4"]?.limit?.context === 1000000 &&
+        !built["MiniMax-M4"]?.tag,
+      "MiniMax-M4 正常显示名称、满 1M 且带倍率 0.08",
+      `实际：${built["MiniMax-M4"]?.name} / ${built["MiniMax-M4"]?.rate} / ${built["MiniMax-M4"]?.limit?.context} / ${built["MiniMax-M4"]?.tag}`,
     )
   } catch (error) {
     expect(false, "运行时模型目录可构建", String(error?.message ?? error))

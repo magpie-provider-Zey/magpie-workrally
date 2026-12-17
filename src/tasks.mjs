@@ -2,6 +2,7 @@ import { CAPABILITIES, PATHS } from "./config.mjs"
 import { RallyError, businessFailureOf, errorResponse, failureFromResponse, parseObjectOrNull, request, trpc } from "./http.mjs"
 import { SERVER, provider } from "./manifest.mjs"
 import { apiModelIdOf, publicModelIdOf } from "./model-ids.mjs"
+import { taskModelEntry } from "./models.mjs"
 
 const POLL_FIRST_DELAY_MS = 2_000
 const POLL_BACKOFF_FACTOR = 2
@@ -804,6 +805,17 @@ export async function speech({ auth, body, signal }) {
   }
 }
 
+async function resolveVideoModel({ auth, rawModel, signal }) {
+  const value = String(rawModel ?? "").trim()
+  if (!value) return ""
+  const mapped = publicModelIdOf(value)
+  if (mapped && mapped !== value) return mapped
+  const rows = await loadTaskModels({ auth, capabilities: CAPABILITIES.video, signal })
+  const entries = rows.map(taskModelEntry).filter(Boolean)
+  const matched = entries.find((entry) => entry.apiId === value || entry.id === value)
+  return matched ? matched.id : ""
+}
+
 export async function getVideo({ auth, id, signal }) {
   const taskId = String(id ?? "").trim()
   if (!taskId) return videoNotFoundResponse()
@@ -821,6 +833,10 @@ export async function getVideo({ auth, id, signal }) {
     recorded = { createdAt: taskTimestampOf(snapshot) }
     rememberVideoTask(taskId, recorded)
   }
+  if (!recorded.model) {
+    const resolved = await resolveVideoModel({ auth, rawModel: snapshot?.model, signal })
+    if (resolved) recorded.model = resolved
+  }
   const kind = taskClassification(snapshot)
   const status = kind === "finished" ? "completed" : kind === "failed" ? "failed" : kind === "queued" ? "queued" : "in_progress"
   const output = taskOutputOf(snapshot)
@@ -831,7 +847,7 @@ export async function getVideo({ auth, id, signal }) {
     created_at: recorded.createdAt,
     status,
     progress: status === "completed" ? 100 : progressPercent(snapshot),
-    model: recorded.model ?? publicModelIdOf(String(snapshot?.model ?? "")),
+    model: recorded.model ?? "",
     seconds: recorded.seconds ?? durationOf(snapshot),
     size: recorded.size ?? sizeOf(snapshot),
   }

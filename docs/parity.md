@@ -10,7 +10,7 @@
 | 历史与上下文 | 每轮全量 messages，客户端压缩（`main.js:4346:5000`） | 原样转发宿主 `messages`（`src/chat.mjs:63`） | 无压缩；宿主已裁剪上下文 | 已对齐 |
 | 附件 | 图片走 `image_url`；文件拍平为文本（`kernel :48:5628`） | 图片透传；文件块由宿主拍平（`src/models.mjs:122`） | 非图片附件拿不到文件内容（宿主 1.7） | 宿主限制 |
 | thinking | delta `reasoning_content` 增量（`chat-protocol.md` §4） | SSE 原样转发（`src/chat.mjs:81`） | 无 | 已对齐 |
-| 模型目录 | 聊天 8 条（`models.md` §1）；任务 62 条（24 图像 + 30 视频 + 8 音频，`task-models.md` §3）；嵌入 3 条（`models.md` §2.2、§4）。2026-12-16 live 目录 69 条（视频 32，新增 `hq3qxm7a96` kling 4.5、`pdiv89mv5c` Pixverse-V7） | 共 67 条（fixture 快照）：8 聊天 + 24 图像 + 30 视频 + 2 TTS + 3 嵌入；2026-12-16 live 69 条 = 8 聊天 + 24 图像 + 32 视频 + 2 TTS + 3 嵌入（`src/models.mjs:265`）。视频模型名称取自上游 `web_show_name/name/en_name/description`；`rate = max(inputPricePerM/66.66, 0.01)` 与客户端一致（`main-Cn3QhKuG.js:5272`）；`free: true` 不给 `rate`；缺限额带 `tag: "限额未实测"`（`src/models.mjs:127-131`）；档位用 `variants`；媒体模型不写 `limit`，宿主不读（`reconcile.md` §9） | 音频能力 14/15 的 6 条宿主无对应输出类型，不列（`reconcile.md` §9 排除清单） | 已对齐 |
+| 模型目录 | 聊天 8 条（`models.md` §1）；任务 62 条（24 图像 + 30 视频 + 8 音频，`task-models.md` §3）；嵌入 3 条（`models.md` §2.2、§4）。2026-12-16 live 目录 69 条（视频 32，新增 `hq3qxm7a96` kling 4.5、`pdiv89mv5c` Pixverse-V7） | 共 67 条（fixture 快照）：8 聊天 + 24 图像 + 30 视频 + 2 TTS + 3 嵌入；2026-12-16 live 69 条 = 8 聊天 + 24 图像 + 32 视频 + 2 TTS + 3 嵌入（`src/models.mjs`）。视频模型名称取自上游 `web_show_name/name/en_name/description`；`rate = max(inputPricePerM/66.66, 0.01)` 与客户端一致（`main-Cn3QhKuG.js:5272`）；`free: true` 不给 `rate`；真实上下文 ≥1,000,000 时 `limit.context` 统一写 1,000,000，<1M 保留真实值并带 `Math.round(context/1000)+"K"` tag（如 256K、400K；999999→1000K，与宿主公式一致；与原 tag 合并后按 code point ≤16 字且不切孤立代理对），缺限额标 `限额未实测`；输出上限取目录 `maxOutputTokens`；跳过伪模型 `auto` 与行级禁用项，过滤为空只放宽账号/套餐门槛、不回放显式禁用项与 auto（本渠道无套餐字段时按空目录报错）；档位用 `variants`；媒体模型不写 `limit`，宿主不读（`reconcile.md` §9） | 音频能力 14/15 的 6 条宿主无对应输出类型，不列（`reconcile.md` §9 排除清单） | 已对齐 |
 | 推理档位 | 目录 `reasoning_effort.options`，`-external` 客户端强制清空（`models.md` §1.4） | 按目录顺序输出 `variants`；`-external` 不清空（插件请求直达上游）。宿主档位经 `x-magpie-effort` 写入 `reasoning_effort`（`src/models.mjs:89-100`、`src/chat.mjs:26-31`） | 刻意保留：`-external` 档位不清空（`reconcile.md` §1） | 不适用 |
 | 图像/视频模型与聊天列表 | 客户端按能力分组，图像/视频不进聊天下拉 | 宿主把图像/视频模型也算进聊天模型列表（宿主 #2792）；插件照目录列出，分组与名称显示由宿主决定（`src/models.mjs:183`） | 分组位置与视频名称显示由宿主决定 | 宿主限制 |
 | 额度 | `Billing/GetBalance` 是积分余额主源；`GetCorpTotalQuota` 是总量；`GetCorpQuotaMode` 给 `quota_enabled`（`quota-tasks.md` A5）；`Billing/Pricing` + 哨兵模型 `hym2apfiwy` 取 `activity_quotas` 里 `cycle==="day"` 的今日免费额度（`quota-tasks.md` A1、`main-Cn3QhKuG.js:5506`） | 先出免费额度窗口 `{name:"每日免费积分", amount:used, limit:amount, used:百分比, unit:"积分", free:true}`（60 秒按账号缓存）；余额字段存在就额外出余额窗口 `{name:"积分"}`, 余额 0 也显示 0；任何窗口都不设 `pool`：宿主把 `pool` 当作共用一份额度的模型组，写了会画组标签并重排整个账号的窗口；两个窗口分别显示「每日免费积分」与「积分」；只有余额窗口时显示「积分」；无免费窗口时按 skill 8.2 七行判定。余额窗口必带 `balanceText`（有渠道显示文本取原文并去掉「剩余」「积分」字样，没有时用纯数字文本）（`src/quota.mjs:96-300`） | 无 | 已对齐 |
@@ -42,6 +42,6 @@
 ## 已知差距
 
 - 并发无值：全档调用返回 HTTP 402 `insufficient_quota`，未取得样本（`acceptance.md` 第 6 行）。
-- 插件不设本地超时，只跟随宿主 `signal`（`src/tasks.mjs`）；推理档位写入 `reasoning_effort` 未实测。
+- 插件不设本地任务超时，只跟随宿主 `signal`（`src/tasks.mjs`）；聊天响应首块嗅探 100ms 上限加 250ms 延迟窗口（只决定返回时机，不取消上游，延迟完整 JSON/业务错误仍走 `inspectJson`）；纯文本未关闭流在 `sniffTimeoutMs` 后透传已缓冲内容与余流，不等 64 字节或 close；推理档位写入 `reasoning_effort` 未实测。
 - rerank 成功响应未实测：上游 `venus.skill-reranker` 返回连接被拒（`reconcile.md` §6.1）。
-- 输出上限 `glm-5.3-external` 32000 是保守值；其余聊天模型上限按实测或目录（`src/models.mjs`）。
+- 输出上限统一取目录 `maxOutputTokens`；缺值用保守值并标 `限额未实测`（`src/models.mjs`）。

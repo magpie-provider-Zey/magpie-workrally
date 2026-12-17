@@ -1,7 +1,7 @@
 import { PATHS } from "./config.mjs"
 import { RallyError, businessFailureOf, errorResponse, failureFromResponse, parseObject, request } from "./http.mjs"
 import { DEFAULT_EMBEDDING_MODEL } from "./models.mjs"
-import { apiModelIdOf, equivalentEchoModelSet, publicModelIdOf } from "./model-ids.mjs"
+import { apiModelIdOf, publicModelIdOf } from "./model-ids.mjs"
 
 const LIST_OBJECT = "list"
 const EMBEDDING_OBJECT = "embedding"
@@ -47,12 +47,10 @@ function embeddingUsageOf(payload) {
   return { prompt_tokens: promptTokens, total_tokens: totalTokens }
 }
 
-function embeddingModelOf(payload, requested) {
+function embeddingModelOf(_payload, requested) {
   const publicRequested = publicModelIdOf(requested)
-  const upstream = typeof payload?.model === "string" ? payload.model.trim() : ""
-  if (!upstream || upstream === "default") return publicRequested
-  if (equivalentEchoModelSet(publicRequested).has(upstream.toLowerCase())) return publicRequested
-  return upstream
+  if (publicRequested) return publicRequested
+  return String(requested ?? "").trim()
 }
 
 export async function embeddings({ auth, body, signal }) {

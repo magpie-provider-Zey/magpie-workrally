@@ -58,6 +58,23 @@ async function loadTasksInternals() {
 
 const tasksInternals = await loadTasksInternals()
 
+function tagPartsOf(tag) {
+  return String(tag ?? "")
+    .replace(/ · /g, "·")
+    .split("·")
+    .filter(Boolean)
+}
+
+function isValidEntryTag(entry) {
+  if (!("tag" in entry)) return true
+  if (typeof entry.tag !== "string" || entry.tag.length === 0 || [...entry.tag].length > modelsInternal.maxTagLength) return false
+  const parts = tagPartsOf(entry.tag)
+  if (parts.length === 0) return false
+  const rest = /^\d+K$/.test(parts[0]) ? parts.slice(1) : parts
+  if (parts.length === 1 && rest.length === 0) return true
+  return rest.length > 0 && rest.every((part) => part === modelsInternal.unnamedTag || part === modelsInternal.unmeasuredLimitTag)
+}
+
 function envelope(response) {
   return new Response(JSON.stringify({ retCode: 0, error: { code: 0, message: "" }, response }), {
     status: 200,
@@ -236,21 +253,22 @@ test("模型构造总数守恒，每条恰好一个主输出类型", () => {
       assert.equal(primaryOutputs.length, 1, `case ${index}: ${entry.id} 主输出类型不唯一：${primaryOutputs.join("、")}`)
       assert.ok(entry.name.trim().length > 0, `case ${index}: ${entry.id} 名称为空`)
       if ("tag" in entry) {
-        assert.ok(
-          entry.tag === modelsInternal.unnamedTag ||
-            entry.tag === modelsInternal.unmeasuredLimitTag,
-          `case ${index}: ${entry.id} 出现未知 tag：${entry.tag}`,
-        )
-        if (entry.tag === modelsInternal.unnamedTag) {
-          assert.equal(modelsInternal.isOpaqueId(entry.id), true, `case ${index}: 可读 id ${entry.id} 被标未命名`)
-          assert.equal(entry.name, entry.id, `case ${index}: ${entry.id} 有名称却带未命名 tag`)
+        assert.ok(isValidEntryTag(entry), `case ${index}: ${entry.id} 出现未知 tag：${entry.tag}`)
+        const parts = tagPartsOf(entry.tag)
+        if (parts.includes(modelsInternal.unnamedTag)) {
+          assert.notEqual(entry.name, entry.apiId, `case ${index}: ${entry.id} 未命名条目名称直接使用 raw id`)
+          assert.notEqual(entry.id, entry.apiId, `case ${index}: ${entry.id} 未命名条目公开 id 直接使用 raw id`)
+          if (String(entry.apiId ?? "").length >= 6) {
+            assert.equal(entry.name.includes(entry.apiId), false, `case ${index}: ${entry.id} 未命名条目名称泄漏 raw id`)
+            assert.equal(entry.id.includes(entry.apiId), false, `case ${index}: ${entry.id} 未命名条目公开 id 泄漏 raw id`)
+          }
         }
       }
     }
   }
 })
 
-test("名称永远非空：不可读 id 无候选时带未命名 tag，其余聊天模型不带 tag", () => {
+test("名称永远非空：不可读 id 无候选时带未命名 tag 且不露 raw id；其余带上下文 K tag", () => {
   const random = makeRandom(24680)
   const ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789-_."
   const HEX_ALPHABET = "0123456789abcdefABCDEF"
@@ -287,9 +305,23 @@ test("名称永远非空：不可读 id 无候选时带未命名 tag，其余聊
       maxOutputTokens: 100,
     }
     const entry = modelsInternal.chatModelEntry(row)
-    const unnamed = modelsInternal.isOpaqueId(id) && entry.name === id
+    const rawId = id.trim()
+    const candidates = [row.web_show_name, row.name, row.en_name, row.描述]
+      .filter((value) => typeof value === "string" && value.trim())
+      .map((value) => value.trim())
+    const hasName = candidates.some((value) => !(value === rawId && modelsInternal.isOpaqueId(rawId)))
+    const unnamed = modelsInternal.isOpaqueId(rawId) && !hasName
     assert.ok(entry.name.trim().length > 0, `case ${index}: 名称为空`)
-    assert.equal(entry.tag, unnamed ? modelsInternal.unnamedTag : undefined, `case ${index}: ${id} 的 tag 与判据不一致（名称 ${entry.name}）`)
+    assert.equal(entry.tag, unnamed ? "1K · 未命名" : "1K", `case ${index}: ${id} 的 tag 与判据不一致（名称 ${entry.name}）`)
+    if (unnamed) {
+      assert.notEqual(entry.name, rawId, `case ${index}: ${rawId} 未命名条目名称直接使用 raw id`)
+      assert.notEqual(entry.id, rawId, `case ${index}: ${rawId} 未命名条目公开 id 直接使用 raw id`)
+      if (rawId.length >= 6) {
+        assert.equal(entry.name.includes(rawId), false, `case ${index}: ${rawId} 未命名条目名称泄漏 raw id`)
+        assert.equal(entry.id.includes(rawId), false, `case ${index}: ${rawId} 未命名条目公开 id 泄漏 raw id`)
+      }
+      assert.match(entry.name, /^Unnamed Model /)
+    }
   }
 })
 
@@ -320,7 +352,7 @@ test("模型映射的键恒等于条目真实 id，且不出现数组下标键",
 test("每条聊天模型 limit 恒为正，variants 与目录档位一致，倍率按 inputPricePerM 计算", () => {
   const random = makeRandom(515151)
   const PRICES = [undefined, null, "", 0, 0.01, 0.5, 2, 8, -1, "3", "abc", Number.NaN]
-  const CONTEXTS = [undefined, null, 0, -1, 1000, 256000, 1000000, "128000"]
+  const CONTEXTS = [undefined, null, 0, -1, 1, 512, 1000, 256000, 999999, 1000000, 1048576, "128000"]
   const OUTPUTS = [undefined, null, 0, 100, 33115, 128000, "60000"]
   const EFFORT_OPTIONS = [
     undefined,
@@ -376,13 +408,19 @@ test("每条聊天模型 limit 恒为正，variants 与目录档位一致，倍�
       assert.ok(modelsInternal.reasoningEfforts.includes(effort), `case ${index}: 未知档位 ${effort}`)
     }
 
-    const measuredLimit = positiveOf(row.contextLength) > 0 && (modelsInternal.measuredOutputTokens[entry.id] ?? positiveOf(row.maxOutputTokens)) > 0
-    if (entry.free === true) {
-      assert.equal("tag" in entry, false, `case ${index}: 免费模型不应带 tag`)
-    } else if (!measuredLimit) {
-      assert.equal(entry.tag, modelsInternal.unmeasuredLimitTag, `case ${index}: 缺限额未标 tag`)
+    const context = positiveOf(row.contextLength)
+    const output = positiveOf(row.maxOutputTokens)
+    const expectedContext = context === 0 ? 32000 : context >= 1_000_000 ? 1_000_000 : context
+    assert.equal(entry.limit.context, expectedContext, `case ${index}: context 归一不一致`)
+    assert.equal(entry.limit.output, output || 4096, `case ${index}: output 与目录不一致`)
+    const expectedParts = []
+    if (context > 0 && context < 1_000_000) expectedParts.push(`${Math.round(context / 1000)}K`)
+    if (context === 0 || output === 0) expectedParts.push(modelsInternal.unmeasuredLimitTag)
+    if (expectedParts.length === 0) {
+      assert.equal("tag" in entry, false, `case ${index}: 无需 tag 时不应带 tag`)
     } else {
-      assert.equal("tag" in entry, false, `case ${index}: 有倍率或缺价格时不应带 tag`)
+      assert.equal(entry.tag, expectedParts.join(" · "), `case ${index}: tag 与上下文/限额不一致`)
+      assert.ok([...entry.tag].length <= modelsInternal.maxTagLength, `case ${index}: tag 超过 16 字`)
     }
   }
 })

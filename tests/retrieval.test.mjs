@@ -70,6 +70,27 @@ test("embeddings 上游 object 为 embedding 时归一成 list，model 回显公
   assert.equal(payload.model, "bge-large-zh")
 })
 
+test("embeddings 上游返回未知 raw model 时仍回显请求的公开模型 id", async () => {
+  for (const upstreamModel of ["some-upstream-raw-model", "text-embedding-3-large", "BGE-LARGE-ZH"]) {
+    stubFetch(() =>
+      jsonResponse({
+        object: "list",
+        data: [{ object: "embedding", index: 0, embedding: [0.25] }],
+        model: upstreamModel,
+        usage: { prompt_tokens: 1, total_tokens: 1 },
+      }),
+    )
+    const payload = await (await embeddings({ auth: AUTH, body: { model: "text-embedding-3-small", input: "x" } })).json()
+    assert.equal(payload.model, "text-embedding-3-small", `上游 ${upstreamModel} 不得透传`)
+  }
+
+  stubFetch(() =>
+    jsonResponse({ object: "list", data: [{ object: "embedding", index: 0, embedding: [0.5] }], model: "default", usage: { prompt_tokens: 1, total_tokens: 1 } }),
+  )
+  const prefixed = await (await embeddings({ auth: AUTH, body: { model: "workrally/bge-large-zh", input: "x" } })).json()
+  assert.equal(prefixed.model, "bge-large-zh")
+})
+
 test("embeddings 缺少可用 input 返回 400，不发上游请求", async () => {
   stubFetch(() => jsonResponse({}))
   for (const input of [undefined, null, "", [], [1, 2], [""]]) {

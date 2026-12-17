@@ -48,23 +48,113 @@ export function slugifyModelName(name) {
 
 export function registerModel(rawId, publicId, name) {
   const raw = String(rawId ?? "").trim()
-  const pub = String(publicId ?? "").trim()
-  if (!raw || !pub) return
-  const existingRaw = publicToRaw.get(pub)
-  if (existingRaw && existingRaw !== raw) {
-    // Never silently merge two distinct models; keep a deterministic suffix.
-    const suffix = raw.slice(-6)
-    const next = `${pub}-${suffix}`
-    registerRaw(raw, next, name)
-    return
+  const givenPublic = String(publicId ?? "").trim()
+  const nextName = cleanName(name)
+  if (!raw) return ""
+  const existingPublic = rawToPublic.get(raw)
+  if (!givenPublic) return existingPublic ?? ""
+
+  const existingName = rawToName.get(raw) ?? ""
+  const desiredName = nextName || existingName
+  const desiredPublic = resolveDesiredPublicId(givenPublic, nextName)
+
+  if (!existingPublic) {
+    const unique = uniquePublicId(raw, desiredPublic)
+    const displayName = displayNameFor(desiredName, desiredPublic, unique)
+    registerRaw(raw, unique, displayName)
+    return unique
   }
-  registerRaw(raw, pub, name)
+
+  if (desiredPublic === existingPublic) {
+    const displayName = ensureNameContainsPublicId(desiredName, existingPublic)
+    if (displayName !== existingName || publicToRaw.get(existingPublic) !== raw) {
+      remember(raw, existingPublic, displayName)
+    }
+    return existingPublic
+  }
+
+  const unique = uniquePublicId(raw, desiredPublic)
+  const displayName = displayNameFor(desiredName, desiredPublic, unique)
+  forgetPublic(existingPublic, raw)
+  remember(raw, unique, displayName)
+  return unique
+}
+
+const UNNAMED_PUBLIC_ID = /^unnamed-model-/i
+const UNNAMED_NAME = /^Unnamed Model /i
+
+function cleanName(name) {
+  return typeof name === "string" ? name.trim() : ""
+}
+
+function isPlaceholderPublicId(publicId) {
+  return UNNAMED_PUBLIC_ID.test(String(publicId ?? "").trim())
+}
+
+function isPlaceholderName(name) {
+  const value = cleanName(name)
+  return !value || UNNAMED_NAME.test(value)
+}
+
+function resolveDesiredPublicId(givenPublic, nextName) {
+  if (isPlaceholderPublicId(givenPublic) && nextName && !isPlaceholderName(nextName)) {
+    return slugifyModelName(nextName) || givenPublic
+  }
+  return givenPublic
+}
+
+function uniquePublicId(raw, pub) {
+  let next = pub
+  let counter = 2
+  while (isPublicTakenByOther(raw, next)) {
+    next = `${pub}-${counter}`
+    counter += 1
+  }
+  return next
+}
+
+function isPublicTakenByOther(raw, pub) {
+  const owner = publicToRaw.get(pub)
+  return Boolean(owner && owner !== raw)
+}
+
+function alnum(value) {
+  return String(value ?? "").toLowerCase().replace(/[^0-9a-z]/g, "")
+}
+
+function ensureNameContainsPublicId(name, publicId) {
+  const text = cleanName(name)
+  const id = String(publicId ?? "").trim()
+  const publicAlnum = alnum(id)
+  if (!publicAlnum) return text || id
+  if (alnum(text).includes(publicAlnum)) return text
+  return text ? `${text} ${id}` : id
+}
+
+function displayNameFor(desiredName, desiredPublic, unique) {
+  const baseName =
+    unique !== desiredPublic && desiredName
+      ? `${desiredName} ${unique.slice(desiredPublic.length + 1)}`
+      : desiredName
+  return ensureNameContainsPublicId(baseName, unique)
+}
+
+function forgetPublic(publicId, raw) {
+  const id = String(publicId ?? "")
+  if (!id) return
+  if (publicToRaw.get(id) === raw) {
+    publicToRaw.delete(id)
+    publicToName.delete(id)
+  }
+  const lower = id.toLowerCase()
+  if (lowerPublicToRaw.get(lower) === raw) lowerPublicToRaw.delete(lower)
 }
 
 function registerRaw(raw, pub, name) {
   const existingRaw = publicToRaw.get(pub)
-  if (existingRaw && existingRaw !== raw) return
+  if (existingRaw && existingRaw !== raw) return false
   remember(raw, pub, name)
+  return true
 }
 
 export function hasKnownModel(rawId) {
@@ -99,31 +189,6 @@ export function apiModelIdOf(value) {
 export function modelNameOfPublic(publicId) {
   const id = String(publicId ?? "").trim().replace(/^workrally\//i, "")
   return publicToName.get(publicId) ?? publicToName.get(id) ?? ""
-}
-
-export function equivalentEchoModelSet(requestedModel) {
-  const raw = String(requestedModel ?? "").trim()
-  const set = new Set()
-  if (!raw) return set
-  const add = (value) => {
-    const text = String(value ?? "").trim().toLowerCase()
-    if (text) set.add(text)
-  }
-  const publicId = publicModelIdOf(raw)
-  const apiId = apiModelIdOf(raw)
-  add(raw)
-  add(publicId)
-  add(apiId)
-  add(`workrally/${publicId}`)
-  add(`workrally/${apiId}`)
-  add(modelNameOfPublic(publicId))
-  add(rawToName.get(raw))
-  if (chatPublicName(raw, publicId)) add(chatPublicName(raw, publicId))
-  return set
-}
-
-function chatPublicName(raw, publicId) {
-  return CHAT_PUBLIC_MODELS[raw]?.name ?? CHAT_PUBLIC_MODELS[apiModelIdOf(raw)]?.name ?? publicToName.get(publicId) ?? ""
 }
 
 export function resetModelIdRegistry() {

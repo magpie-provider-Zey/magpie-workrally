@@ -1,5 +1,18 @@
 # 更新记录
 
+## 0.2.1 — 2026-12-18
+
+- 上下文 limit/tag：真实上下文 ≥1,000,000 统一写 1,000,000；<1M 保留真实值并按宿主公式 `Math.round(context/1000)+"K"` 生成 tag（999999→1000K，与宿主公式一致）；与 `未命名`/`限额未实测` 合并后按 code point 截断到 ≤16 字，绝不切出孤立代理对（emoji 安全）；缺真实上下文不伪造 K tag。
+- 输出上限改取上游目录 `maxOutputTokens`（hy4-flash 64000、glm-5.3-flash/glm-5.3/doubao 128000 等），不再用实测截断值覆盖。
+- 账号可用性：聊天目录跳过伪模型 `auto` 与行级禁用字段，任务目录过滤行级禁用项；过滤为空只放宽账号/套餐门槛，不回放显式禁用/不可用条目与 auto（本渠道无套餐字段时按空目录 502 报错）；任务模型 `tags.is_free` 映射 `free`。
+- 回显：JSON 与 SSE 响应的 `model` 一律改写为请求公开模型 id（不再透传 raw id/未知别名），按首块内容识别 JSON/SSE；纯文本（含 `data:`/`:` 开头普通文本）原样透传、不追加 `[DONE]`，未关闭纯文本流在 `sniffTimeoutMs` 后直接透传已缓冲内容与余流，不等 64 字节或 close；嵌入回显统一请求公开 id；`getVideo` 缺创建记录时按目录解析公开 id，无法解析返回空串不泄漏 raw id；清理 `x-workrally-upstream-model`/`x-upstream-model`。
+- 公开 id 冲突改为序号后缀（`-2`），不带 raw id 片段；不可读且无名称的模型生成不含 raw id 的稳定公开 id/名称；显示名包含公开 id 字母数字；先注册 unnamed id 后拿到显示名会刷新公开 id 与名称。
+- 流式/JSON 回显嗅探加 100ms 超时上限与 250ms 延迟窗口，去掉非 SSE 分支的整条流 `clone().text()` 缓冲；未关闭流及时返回；延迟窗口内的完整 JSON 与 HTTP 200 业务错误（401/403 等）走与主路径一致的 `inspectJson` 转码；延迟到达的完整 JSON 嗅到即解析、结束并取消上游。
+- 公开 id 与名称同步：刷新已有非占位映射同步新 name/id，刷新 unnamed 占位时删除旧映射与旧别名；首次新建与刷新都保证显示名包含公开 id 字母数字。
+- 布尔字段（supportsReasoning/supportsImages/supportsTools/is_free 等）支持大小写与空白稳健解析。
+- 测试与文档：补齐回显、纯文本与未关闭纯文本流透传、未关闭流、延迟业务错误、延迟完整 JSON、上下文归一与 K tag 公式边界（999999→1000K）、emoji 代理对安全截断、 unnamed 刷新与改名、首次名称不匹配、布尔大小写、过滤为空不回放禁用项/auto、重名与视频解析测试；同步 README、docs/parity.md、docs/reverse/workrally/reconcile.md。
+- 验证：`npm test` 177 项通过；`npm run check` 277 项通过。
+
 ## 0.2.0 — 2026-12-17
 
 - 公开模型 id：聊天模型 `deepseek-v4.1-flash-1214`、`doubao-seed-2-0-lite`、`glm-5.3-flash`、`glm-5.3`、`minimax-m3` 等，上游 raw id 保存在 `apiId` / `api.id`；任务模型公开 id 由显示名生成，Kling 4.0 三条有独立名称。

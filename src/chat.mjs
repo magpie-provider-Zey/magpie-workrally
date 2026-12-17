@@ -94,27 +94,15 @@ export async function chat({ auth, body, effort, signal }) {
     const payload = parseObject(text)
     return errorResponse(failureFromResponse(upstream, payload, text))
   }
-  const contentType = upstream.headers.get("content-type") || ""
-  if (!contentType.includes("text/event-stream")) {
-    const text = await upstream.clone().text().catch(() => "")
-    const payload = parseObject(text)
-    const failure = businessFailureOf(upstream, payload, text)
-    if (failure) return errorResponse(failure)
-  }
-  if (!publicModel) return passthroughResponse(upstream)
-  const headers = new Headers(upstream.headers)
-  headers.delete("x-workrally-upstream-model")
-  headers.delete("x-upstream-model")
-  const cleaned = new Response(upstream.body, {
-    status: upstream.status,
-    statusText: upstream.statusText,
-    headers,
+  return rewriteModelResponse(upstream, publicModel, {
+    wantsStream: body?.stream === true,
+    signal,
+    inspectJson: (text) => {
+      const payload = parseObject(text)
+      const failure = businessFailureOf(upstream, payload, text)
+      return failure ? errorResponse(failure) : null
+    },
   })
-  const wantsStream = contentType.includes("text/event-stream")
-  if (wantsStream || contentType.includes("json")) {
-    return rewriteModelResponse(cleaned, publicModel, { wantsStream })
-  }
-  return passthroughResponse(upstream)
 }
 
 export const _internal = {

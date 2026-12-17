@@ -1,7 +1,7 @@
 import { CAPABILITIES, PATHS } from "./config.mjs"
 import { SERVER } from "./manifest.mjs"
 import { RallyError, failureFromResponse, request, trpc } from "./http.mjs"
-import { CHAT_PUBLIC_MODELS, TASK_NAME_OVERRIDES, registerModel, slugifyModelName } from "./model-ids.mjs"
+import { CHAT_PUBLIC_MODELS, TASK_NAME_OVERRIDES, modelNameOfPublic, registerModel, slugifyModelName } from "./model-ids.mjs"
 
 const OPENAI_COMPATIBLE = "@ai-sdk/openai-compatible"
 const UNNAMED_TAG = "未命名"
@@ -9,9 +9,15 @@ const UNMEASURED_LIMIT_TAG = "限额未实测"
 const CREDIT_RATE_DIVISOR = 66.66
 const MIN_CREDIT_RATE = 0.01
 const CONSERVATIVE_LIMIT = Object.freeze({ context: 32000, output: 4096 })
+const CONTEXT_MILLION = 1_000_000
+const MAX_TAG_LENGTH = 16
+const TAG_SEPARATOR = " · "
+const COMPACT_TAG_SEPARATOR = "·"
 const REASONING_EFFORTS = Object.freeze(["minimal", "low", "medium", "high", "xhigh", "max"])
 const TASK_MODEL_SERVICE = "TaskTrafficOrchestrator"
 const TASK_MODEL_METHOD = "GetTaskModelList"
+const CHAT_PSEUDO_IDS = new Set(["auto"])
+const UNAVAILABLE_STATUSES = new Set(["disabled", "unavailable", "offline", "hidden", "deprecated"])
 
 const EMBEDDING_MODELS = Object.freeze([
   Object.freeze({ id: "text-embedding-ada-002", context: 8191 }),
@@ -20,17 +26,6 @@ const EMBEDDING_MODELS = Object.freeze([
 ])
 
 export const DEFAULT_EMBEDDING_MODEL = "text-embedding-ada-002"
-
-const MEASURED_OUTPUT_TOKENS = Object.freeze({
-  "hy4-flash": 19499,
-  hy4: 64000,
-  "deepseek-v4.1-flash-official": 128000,
-  "doubao-seed-2-0-lite-260428": 33115,
-  "glm-5.3-flash-external": 107888,
-  "glm-5.3-external": 32000,
-  "minimax-m3-external": 128000,
-  "MiniMax-M4": 60000,
-})
 
 const MEASURED_VISION = Object.freeze({
   "hy4-flash": true,
@@ -49,7 +44,41 @@ function positiveInteger(value) {
 }
 
 function toBooleanFlag(value) {
-  return value === true || value === 1 || value === "true" || value === "1"
+  if (value === true || value === 1) return true
+  if (typeof value === "string") {
+    const text = value.trim().toLowerCase()
+    return text === "true" || text === "1"
+  }
+  return false
+}
+
+function flagIsFalse(value) {
+  if (value === false || value === 0) return true
+  if (typeof value === "string") {
+    const text = value.trim().toLowerCase()
+    return text === "false" || text === "0"
+  }
+  return false
+}
+
+function flagIsTrue(value) {
+  return toBooleanFlag(value)
+}
+
+function hasOwn(object, key) {
+  return Object.prototype.hasOwnProperty.call(object, key)
+}
+
+function rowUnavailable(row) {
+  if (!row || typeof row !== "object") return false
+  for (const key of ["is_enable", "is_enabled", "enabled", "enable", "is_available", "available", "is_visible", "visible"]) {
+    if (hasOwn(row, key) && flagIsFalse(row[key])) return true
+  }
+  for (const key of ["disabled", "is_disabled", "is_disable", "hidden", "is_hidden"]) {
+    if (hasOwn(row, key) && flagIsTrue(row[key])) return true
+  }
+  const status = typeof row.status === "string" ? row.status.trim().toLowerCase() : ""
+  return status !== "" && UNAVAILABLE_STATUSES.has(status)
 }
 
 const BARE_TOKEN_ID = /^[0-9a-z]+$/
@@ -57,11 +86,25 @@ const DIGIT_ONLY_ID = /^\d+$/
 const READABLE_ID_MARKER = /[-_.\sA-Z\u3400-\u9fff\uf900-\ufaff]/
 const BARE_TOKEN_MIN_LENGTH = 6
 
-function isOpaqueId(value) {
+export function isOpaqueId(value) {
   const text = String(value ?? "").trim()
   if (!text || READABLE_ID_MARKER.test(text)) return false
   if (!BARE_TOKEN_ID.test(text)) return false
   return DIGIT_ONLY_ID.test(text) || text.length >= BARE_TOKEN_MIN_LENGTH
+}
+
+function shortHash(text) {
+  let hash = 0x811c9dc5
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index)
+    hash = Math.imul(hash, 0x01000193) >>> 0
+  }
+  return hash.toString(36).padStart(6, "0").slice(-6)
+}
+
+function unnamedIdentityOf(rawId) {
+  const token = shortHash(String(rawId ?? "").trim())
+  return { id: `unnamed-model-${token}`, name: `Unnamed Model ${token}` }
 }
 
 function modelNameOf(row, id) {
@@ -81,7 +124,11 @@ function modelNameOf(row, id) {
     if (value === id && isOpaqueId(id)) continue
     return { name: value }
   }
-  return isOpaqueId(id) ? { name: id, tag: UNNAMED_TAG } : { name: id }
+  if (isOpaqueId(id)) {
+    const fallback = unnamedIdentityOf(id)
+    return { name: fallback.name, tag: UNNAMED_TAG, publicId: fallback.id }
+  }
+  return { name: id }
 }
 
 function priceMarkOf(row) {
@@ -106,27 +153,95 @@ function reasoningEffortsOf(row) {
   return efforts
 }
 
+function contextTagOf(context) {
+  const value = Number(context)
+  if (!Number.isFinite(value) || value <= 0) return ""
+  // Host formula: Math.round(context / 1000) + "K"; 999999 rounds to 1000K.
+  return `${Math.round(value / 1000)}K`
+}
+
+function wellFormedText(value) {
+  const text = String(value ?? "")
+  return typeof text.toWellFormed === "function" ? text.toWellFormed() : text
+}
+
+function codePointLength(text) {
+  return Array.from(text).length
+}
+
+function composeTag(parts) {
+  const unique = []
+  for (const part of parts) {
+    const value = typeof part === "string" ? wellFormedText(part).trim() : ""
+    if (!value || unique.includes(value)) continue
+    unique.push(value)
+  }
+  if (unique.length === 0) return ""
+  const spaced = unique.join(TAG_SEPARATOR)
+  if (codePointLength(spaced) <= MAX_TAG_LENGTH) return spaced
+  const compact = unique.join(COMPACT_TAG_SEPARATOR)
+  if (codePointLength(compact) <= MAX_TAG_LENGTH) return compact
+  // Truncate by code point: Array.from keeps surrogate pairs whole.
+  const separator = Array.from(COMPACT_TAG_SEPARATOR)
+  let result = []
+  for (const part of unique) {
+    const points = Array.from(part)
+    if (result.length === 0) {
+      result = points.slice(0, MAX_TAG_LENGTH)
+      continue
+    }
+    const remaining = MAX_TAG_LENGTH - result.length - separator.length
+    if (remaining <= 0) break
+    result = result.concat(separator, points.slice(0, remaining))
+  }
+  return result.join("")
+}
+
+function normalizedContextLimit(listedContext) {
+  if (!listedContext) return CONSERVATIVE_LIMIT.context
+  return listedContext >= CONTEXT_MILLION ? CONTEXT_MILLION : listedContext
+}
+
 function chatModelEntry(row) {
   const rawId = String(row?.id ?? "").trim()
   if (!rawId) return null
   const listedContext = positiveInteger(row?.contextLength)
-  const listedOutput = MEASURED_OUTPUT_TOKENS[rawId] ?? positiveInteger(row?.maxOutputTokens)
+  const listedOutput = positiveInteger(row?.maxOutputTokens)
   const vision = MEASURED_VISION[rawId] ?? toBooleanFlag(row?.supportsImages)
-  const { name: rawName, tag } = modelNameOf(row, rawId)
+  const { name: rawName, tag: initialNameTag } = modelNameOf(row, rawId)
   const mapped = CHAT_PUBLIC_MODELS[rawId]
-  const id = mapped?.id ?? rawId
-  const name = mapped?.name ?? rawName
-  registerModel(rawId, id, name)
+  let name = mapped?.name ?? rawName
+  let nameTag = initialNameTag
+  let desiredId = mapped?.id
+  if (!desiredId) {
+    if (isOpaqueId(rawId)) {
+      let slug = slugifyModelName(name)
+      if (!slug) {
+        const fallback = unnamedIdentityOf(rawId)
+        name = fallback.name
+        slug = fallback.id
+        nameTag = UNNAMED_TAG
+      }
+      desiredId = slug
+    } else {
+      desiredId = rawId
+    }
+  }
+  const id = registerModel(rawId, desiredId, name) || desiredId
+  name = modelNameOfPublic(id) || name
   const priceMark = priceMarkOf(row)
   const efforts = reasoningEffortsOf(row)
   const toolcall = toBooleanFlag(row?.supportsTools)
+  const contextTag = listedContext > 0 && listedContext < CONTEXT_MILLION ? contextTagOf(listedContext) : ""
+  const unmeasuredTag = !listedContext || !listedOutput ? UNMEASURED_LIMIT_TAG : ""
+  const tag = composeTag([contextTag, nameTag, unmeasuredTag])
   const entry = {
     id,
     apiId: rawId,
     name,
     api: { id: rawId, url: PATHS.chatCompletions, npm: OPENAI_COMPATIBLE },
     limit: {
-      context: listedContext || CONSERVATIVE_LIMIT.context,
+      context: normalizedContextLimit(listedContext),
       output: listedOutput || CONSERVATIVE_LIMIT.output,
     },
     reasoning: efforts.length > 0,
@@ -142,12 +257,7 @@ function chatModelEntry(row) {
     ...priceMark,
   }
   if (efforts.length > 0) entry.variants = Object.fromEntries(efforts.map((effort) => [effort, {}]))
-  if (tag) {
-    entry.tag = tag
-  } else if (!priceMark.free) {
-    const unmeasuredLimit = !listedContext || !listedOutput
-    if (unmeasuredLimit) entry.tag = UNMEASURED_LIMIT_TAG
-  }
+  if (tag) entry.tag = tag
   return entry
 }
 
@@ -161,13 +271,17 @@ function hasCapability(capabilities, group) {
 }
 
 function embeddingModelEntry(model) {
-  registerModel(model.id, model.id, model.id)
-  return {
-    id: model.id,
+  const id = registerModel(model.id, model.id, model.id) || model.id
+  const name = modelNameOfPublic(id) || model.id
+  const listedContext = positiveInteger(model.context)
+  const contextTag = listedContext > 0 && listedContext < CONTEXT_MILLION ? contextTagOf(listedContext) : ""
+  const tag = composeTag([contextTag])
+  const entry = {
+    id,
     apiId: model.id,
-    name: model.id,
+    name,
     api: { id: model.id, url: PATHS.embeddingsHost, npm: OPENAI_COMPATIBLE },
-    limit: { context: model.context, output: 1 },
+    limit: { context: normalizedContextLimit(listedContext), output: 1 },
     reasoning: false,
     tool_call: false,
     toolcall: false,
@@ -179,6 +293,8 @@ function embeddingModelEntry(model) {
       output: { text: false, image: false, audio: false, video: false, pdf: false, embedding: true },
     },
   }
+  if (tag) entry.tag = tag
+  return entry
 }
 
 function embeddingModels() {
@@ -186,11 +302,12 @@ function embeddingModels() {
 }
 
 function audioModelEntry(id, name, apiId = id) {
-  registerModel(apiId, id, name)
+  const publicId = registerModel(apiId, id, name) || id
+  const resolvedName = modelNameOfPublic(publicId) || name
   return {
-    id,
+    id: publicId,
     apiId,
-    name,
+    name: resolvedName,
     api: { id: apiId, url: PATHS.audioSpeech, npm: OPENAI_COMPATIBLE },
     reasoning: false,
     tool_call: false,
@@ -205,7 +322,7 @@ function audioModelEntry(id, name, apiId = id) {
   }
 }
 
-function taskModelEntry(row) {
+export function taskModelEntry(row) {
   const rawId = String(row?.id ?? "").trim()
   if (!rawId) return null
   const capabilities = capabilityNumbersOf(row)
@@ -214,10 +331,16 @@ function taskModelEntry(row) {
   const isSpeech = hasCapability(capabilities, CAPABILITIES.speech)
   if (!isImage && !isVideo && !isSpeech) return null
   const { name: rawName, tag } = modelNameOf(row, rawId)
-  const name = TASK_NAME_OVERRIDES[rawId] ?? rawName
-  const slug = slugifyModelName(name)
-  const id = slug || rawId
-  registerModel(rawId, id, name)
+  let name = TASK_NAME_OVERRIDES[rawId] ?? rawName
+  let slug = slugifyModelName(name)
+  if (!slug) {
+    const fallback = unnamedIdentityOf(rawId)
+    name = fallback.name
+    slug = fallback.id
+  }
+  const desiredId = slug || rawId
+  const id = registerModel(rawId, desiredId, name) || desiredId
+  name = modelNameOfPublic(id) || name
   const input = { text: true, image: false, audio: false, video: false, pdf: false }
   const entry = isImage
     ? {
@@ -255,6 +378,7 @@ function taskModelEntry(row) {
         }
       : audioModelEntry(id, name, rawId)
   if (tag) entry.tag = tag
+  if (toBooleanFlag(row?.tags?.is_free)) entry.free = true
   return entry
 }
 
@@ -274,9 +398,24 @@ async function fetchChatModels({ auth, signal }) {
   const code = Number(payload?.code ?? 0)
   if (Number.isFinite(code) && code !== 0) throw failureFromResponse(response, payload, text)
   const rows = Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : []
-  const entries = rows.map(chatModelEntry).filter(Boolean)
+  const entries = rows.filter(listableChatRow).map(chatModelEntry).filter(Boolean)
   if (entries.length === 0) throw new RallyError("模型目录为空", { status: 502, code: "empty_catalog" })
   return entries
+}
+
+// Explicitly disabled/unavailable rows and the `auto` pseudo-model are hard
+// exclusions. The upstream catalog is already account-scoped, and these rows
+// carry no plan/account gate in this provider, so an empty filtered list must
+// stay empty instead of falling back to disabled or pseudo entries.
+function listableChatRow(row) {
+  const rawId = String(row?.id ?? "").trim()
+  if (!rawId) return false
+  if (CHAT_PSEUDO_IDS.has(rawId.toLowerCase())) return false
+  return !rowUnavailable(row)
+}
+
+function listableTaskRow(row) {
+  return !rowUnavailable(row)
 }
 
 function taskModelRows(payload) {
@@ -292,7 +431,8 @@ async function fetchTaskModels({ auth, signal }) {
     body: { model_capabilities: CAPABILITIES.taskCatalog },
     signal,
   })
-  const entries = taskModelRows(payload).map(taskModelEntry).filter(Boolean)
+  const rows = taskModelRows(payload)
+  const entries = rows.filter(listableTaskRow).map(taskModelEntry).filter(Boolean)
   if (entries.length === 0) throw new RallyError("任务模型目录为空", { status: 502, code: "empty_catalog" })
   return entries
 }
@@ -328,6 +468,13 @@ export const _internal = {
   modelNameOf,
   modelsById,
   reasoningEffortsOf,
+  composeTag,
+  contextTagOf,
+  normalizedContextLimit,
+  rowUnavailable,
+  listableChatRow,
+  listableTaskRow,
+  unnamedIdentityOf,
   chatModelsPath: PATHS.chatModels,
   taskModelCapabilities: CAPABILITIES.taskCatalog,
   speechCapabilities: CAPABILITIES.speech,
@@ -337,6 +484,7 @@ export const _internal = {
   unmeasuredLimitTag: UNMEASURED_LIMIT_TAG,
   creditRateDivisor: CREDIT_RATE_DIVISOR,
   minCreditRate: MIN_CREDIT_RATE,
-  measuredOutputTokens: MEASURED_OUTPUT_TOKENS,
+  contextMillion: CONTEXT_MILLION,
+  maxTagLength: MAX_TAG_LENGTH,
   measuredVision: MEASURED_VISION,
 }

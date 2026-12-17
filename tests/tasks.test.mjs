@@ -2,6 +2,7 @@ import test, { afterEach } from "node:test"
 import assert from "node:assert/strict"
 
 import { createVideo, generateImages, getVideo, speech, videoContent } from "../src/tasks.mjs"
+import { CAPABILITIES } from "../src/config.mjs"
 
 const AUTH = { cookie: "koa:sess=a; zaccesstoken=b" }
 const originalFetch = globalThis.fetch
@@ -213,4 +214,33 @@ test("未知音频模型不本地拒绝，交上游询价判定", async () => {
   const response = await speech({ auth: AUTH, body: { model: "unknown-audio-model", input: "你好", voice: "default" } })
   assert.equal(response.status, 402)
   assert.equal(response.headers.get("x-magpie-sign-in"), "kept")
+})
+
+test("getVideo 缺少创建记录时把 raw 视频模型解析为公开 id，无法解析时不泄漏 raw id", async () => {
+  const rawVideoId = "rawvideo123"
+  stubRoutes({
+    "POST /zenstudio/api/trpc/TaskGateway/GetTask": () =>
+      envelope({ task: { business_state: "state_running", model: rawVideoId } }),
+    "POST /zenstudio/api/trpc/TaskTrafficOrchestrator/GetTaskModelList": () =>
+      envelope({
+        models: [
+          {
+            id: rawVideoId,
+            name: "Rally Video Test",
+            capabilities: [CAPABILITIES.video[0]],
+          },
+        ],
+      }),
+  })
+  const resolved = await (await getVideo({ auth: AUTH, id: "video-model-resolve-1" })).json()
+  assert.equal(resolved.model, "rally-video-test")
+
+  stubRoutes({
+    "POST /zenstudio/api/trpc/TaskGateway/GetTask": () =>
+      envelope({ task: { business_state: "state_running", model: "unknownraw999" } }),
+    "POST /zenstudio/api/trpc/TaskTrafficOrchestrator/GetTaskModelList": () => envelope({ models: [] }),
+  })
+  const unresolved = await (await getVideo({ auth: AUTH, id: "video-model-resolve-2" })).json()
+  assert.equal(unresolved.model, "")
+  assert.equal(JSON.stringify(unresolved).includes("unknownraw999"), false)
 })
