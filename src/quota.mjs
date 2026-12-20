@@ -15,6 +15,8 @@ const FREE_QUOTA_DAY_CYCLE = "day"
 const FREE_QUOTA_FREE_MODE = "credit"
 const FREE_QUOTA_CACHE_TTL_MS = 60_000
 const FREE_QUOTA_CACHE_LIMIT = 200
+const SHANGHAI_OFFSET_MS = 8 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
 const FREE_QUOTA_PRICING_BODY = Object.freeze({
   mode: 1,
   items: Object.freeze([
@@ -174,7 +176,13 @@ function freeQuotaDayItemOf(items) {
   return items.find((item) => item && typeof item === "object" && String(item.cycle ?? "") === FREE_QUOTA_DAY_CYCLE) ?? null
 }
 
-export function freeQuotaWindowOf(items) {
+/** Next Asia/Shanghai (UTC+8) midnight strictly after `now`, in epoch milliseconds. */
+export function nextFreeQuotaResetAt(now = Date.now()) {
+  const shifted = now + SHANGHAI_OFFSET_MS
+  return (Math.floor(shifted / DAY_MS) + 1) * DAY_MS - SHANGHAI_OFFSET_MS
+}
+
+export function freeQuotaWindowOf(items, now = Date.now()) {
   const item = freeQuotaDayItemOf(items)
   if (item === null) return null
   const limit = normalizeAmount(item.amount)
@@ -186,6 +194,7 @@ export function freeQuotaWindowOf(items) {
     limit,
     used: percentOf(amount, limit),
     unit: WINDOW_UNIT,
+    resetsAt: new Date(nextFreeQuotaResetAt(now)).toISOString(),
   }
   if (String(item.mode ?? "") === FREE_QUOTA_FREE_MODE) window.free = true
   return window
@@ -200,7 +209,10 @@ export function quotaWindowsWithFree({ freeWindow, balance, balanceText = "", qu
     )
     return meaningful.length > 0 ? [freeWindow, ...meaningful] : [freeWindow]
   }
-  return [freeWindow, ...base]
+  // A zero/negative paid wallet is a note only: otherwise the host marks the account 100%
+  // used and ranks it below credits even while daily free credits are still available.
+  const paid = balance <= 0 ? base.map((window) => ({ ...window, aside: true })) : base
+  return [freeWindow, ...paid]
 }
 
 function freeQuotaCacheKey(auth) {
@@ -208,18 +220,18 @@ function freeQuotaCacheKey(auth) {
   return createHash("sha256").update(raw).digest("hex")
 }
 
-function cachedFreeQuotaItems(key) {
+function cachedFreeQuotaItems(key, now = Date.now()) {
   const entry = freeQuotaCache.get(key)
   if (!entry) return null
-  if (Date.now() - entry.at >= FREE_QUOTA_CACHE_TTL_MS) {
+  if (now - entry.at >= FREE_QUOTA_CACHE_TTL_MS || now >= nextFreeQuotaResetAt(entry.at)) {
     freeQuotaCache.delete(key)
     return null
   }
   return entry.items
 }
 
-function rememberFreeQuotaItems(key, items) {
-  freeQuotaCache.set(key, { at: Date.now(), items })
+function rememberFreeQuotaItems(key, items, now = Date.now()) {
+  freeQuotaCache.set(key, { at: now, items })
   while (freeQuotaCache.size > FREE_QUOTA_CACHE_LIMIT) {
     const oldestKey = freeQuotaCache.keys().next().value
     freeQuotaCache.delete(oldestKey)
@@ -230,14 +242,14 @@ export function resetFreeQuotaCache() {
   freeQuotaCache.clear()
 }
 
-async function loadFreeQuotaItems({ auth, signal } = {}) {
+async function loadFreeQuotaItems({ auth, signal, now = Date.now() } = {}) {
   const key = freeQuotaCacheKey(auth)
-  const cached = cachedFreeQuotaItems(key)
+  const cached = cachedFreeQuotaItems(key, now)
   if (cached !== null) return cached
   try {
     const pricing = await trpc({ auth, service: "Billing", method: "Pricing", body: FREE_QUOTA_PRICING_BODY, signal })
     const items = freeQuotaItemsOf(pricing)
-    rememberFreeQuotaItems(key, items)
+    rememberFreeQuotaItems(key, items, now)
     return items
   } catch (error) {
     if (error?.name === "AbortError") throw error
@@ -265,12 +277,12 @@ export function subscriptionOf(memberPayload) {
   return { plan, until, renew: current?.auto_renewal === true ? "auto" : "off" }
 }
 
-export async function usage({ auth, signal } = {}) {
+export async function usage({ auth, signal, now = Date.now() } = {}) {
   const [totalResult, balanceResult, modeResult, freeResult, memberResult] = await Promise.allSettled([
     trpc({ auth, service: "Billing", method: "GetCorpTotalQuota", signal }),
     trpc({ auth, service: "Billing", method: "GetBalance", signal }),
     trpc({ auth, service: "Billing", method: "GetCorpQuotaMode", signal }),
-    loadFreeQuotaItems({ auth, signal }),
+    loadFreeQuotaItems({ auth, signal, now }),
     trpc({ auth, service: "Member", method: "GetMember", signal }),
   ])
   if (totalResult.status === "rejected" && balanceResult.status === "rejected" && modeResult.status === "rejected") {
@@ -285,7 +297,7 @@ export async function usage({ auth, signal } = {}) {
   return {
     ...subscription,
     windows: quotaWindowsWithFree({
-      freeWindow: freeQuotaWindowOf(freeItems),
+      freeWindow: freeQuotaWindowOf(freeItems, now),
       balance: creditBalanceOf(balancePayload),
       balanceText: balanceTextOf(balancePayload),
       quotaInfo,
@@ -303,6 +315,7 @@ export const _internal = {
   quotaWindowsOf,
   quotaWindowsWithFree,
   freeQuotaWindowOf,
+  nextFreeQuotaResetAt,
   resetFreeQuotaCache,
   normalizeAmount,
   missingDisplay: DISPLAY.missing,

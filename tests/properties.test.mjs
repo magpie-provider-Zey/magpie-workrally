@@ -500,7 +500,8 @@ test("每日免费积分不变量：池互斥、窗口不同名、余额字段�
         used: pick(random, usedAmounts),
       },
     ]
-    const freeWindow = quotaInternal.freeQuotaWindowOf(items)
+    const now = Date.parse("2026-12-21T09:07:00+08:00")
+    const freeWindow = quotaInternal.freeQuotaWindowOf(items, now)
     const balance = pick(random, balances)
     const windows = quotaInternal.quotaWindowsWithFree({
       freeWindow,
@@ -531,6 +532,9 @@ test("每日免费积分不变量：池互斥、窗口不同名、余额字段�
     assert.ok(Number.isFinite(free.limit) && free.limit > 0, `case ${index}: 免费窗口 limit 非正`)
     assert.ok(Number.isFinite(free.used) && free.used >= 0, `case ${index}: 免费窗口 used 非法`)
     assert.equal(free.used, Math.round((free.amount / free.limit) * 10000) / 100, `case ${index}: 免费窗口百分比不对`)
+    assert.equal(free.resetsAt, "2026-12-21T16:00:00.000Z", `case ${index}: 免费窗口重置时间不对`)
+    assert.ok(Date.parse(free.resetsAt) > now, `case ${index}: 免费窗口重置时间不在未来`)
+    assert.equal("span" in free, false, `case ${index}: 免费窗口不应输出 span`)
     const expectedFree = items[0].mode === "credit"
     assert.equal(free.free === true, expectedFree, `case ${index}: free 标记与上游 mode 不一致`)
     if (expectedFree) assert.equal(free.free, true, `case ${index}: free 应为 true`)
@@ -543,6 +547,7 @@ test("每日免费积分不变量：池互斥、窗口不同名、余额字段�
     if (hasBalance) {
       assert.equal(balanceWindows[0].balance, balance, `case ${index}: 余额窗口数值不对`)
       assert.equal(balanceWindows[0].unit, "积分", `case ${index}: 余额窗口单位不对`)
+      assert.equal(balanceWindows[0].aside === true, balance <= 0, `case ${index}: 零余额窗口应为 aside，正余额不应为 aside`)
       assert.equal("free" in balanceWindows[0], false, `case ${index}: 余额窗口带 free`)
       assert.equal("limit" in balanceWindows[0], false, `case ${index}: 余额窗口带 limit`)
     }

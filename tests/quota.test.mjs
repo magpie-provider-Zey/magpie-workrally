@@ -7,6 +7,8 @@ const originalFetch = globalThis.fetch
 let restoreFetch = null
 
 const AUTH = { cookie: "koa:sess=a; zaccesstoken=b" }
+const NOW = Date.parse("2026-12-21T09:07:00+08:00")
+const NEXT_RESET = "2026-12-21T16:00:00.000Z"
 
 function envelope(response) {
   return new Response(JSON.stringify({ retCode: 0, error: { code: 0, message: "" }, response }), {
@@ -304,9 +306,9 @@ test("每日免费积分：day 项生成画条窗口，amount=used、limit=amoun
     mode: envelope({ info: { quota_enabled: false } }),
     pricing: pricingEnvelope([DAY_QUOTA]),
   })
-  const { windows } = await usage({ auth: AUTH })
+  const { windows } = await usage({ auth: AUTH, now: NOW })
   assert.deepEqual(windows, [
-    { name: "每日免费积分", amount: 2, limit: 100, used: 2, unit: "积分", free: true },
+    { name: "每日免费积分", amount: 2, limit: 100, used: 2, unit: "积分", resetsAt: NEXT_RESET, free: true },
   ])
   assert.equal("pool" in windows[0], false)
   assert.equal("display" in windows[0], false)
@@ -358,7 +360,7 @@ test("每日免费积分：余额 0 时余额窗口照样出现，两个窗口�
     mode: envelope({ info: { quota_enabled: false } }),
     pricing: pricingEnvelope([DAY_QUOTA]),
   })
-  const { windows } = await usage({ auth: AUTH })
+  const { windows } = await usage({ auth: AUTH, now: NOW })
   assert.equal(windows.length, 2)
   assert.deepEqual(windows[0], {
     name: "每日免费积分",
@@ -366,10 +368,22 @@ test("每日免费积分：余额 0 时余额窗口照样出现，两个窗口�
     limit: 100,
     used: 2,
     unit: "积分",
+    resetsAt: NEXT_RESET,
     free: true,
   })
-  assert.deepEqual(windows[1], { name: "积分", balance: 0, balanceText: "0", unit: "积分" })
+  assert.deepEqual(windows[1], { name: "积分", balance: 0, balanceText: "0", unit: "积分", aside: true })
   assert.equal(windows[0].name.includes("day-free"), false)
+})
+
+test("每日免费积分：正余额的付费窗口不带 aside", async () => {
+  stubQuota({
+    total: envelope({ info: { total_quota: -1 } }),
+    balance: envelope({ credit_balances: [{ name: "AI积分", balance: "120" }] }),
+    mode: envelope({ info: { quota_enabled: false } }),
+    pricing: pricingEnvelope([DAY_QUOTA]),
+  })
+  const { windows } = await usage({ auth: AUTH, now: NOW })
+  assert.equal("aside" in windows[1], false)
 })
 
 test("每日免费积分：余额 120 时额外出余额窗口，两个窗口都不写 pool", async () => {
@@ -379,7 +393,7 @@ test("每日免费积分：余额 120 时额外出余额窗口，两个窗口都
     mode: envelope({ info: { quota_enabled: false } }),
     pricing: pricingEnvelope([DAY_QUOTA]),
   })
-  const { windows } = await usage({ auth: AUTH })
+  const { windows } = await usage({ auth: AUTH, now: NOW })
   assert.equal(windows.length, 2)
   assert.deepEqual(windows[0], {
     name: "每日免费积分",
@@ -387,10 +401,12 @@ test("每日免费积分：余额 120 时额外出余额窗口，两个窗口都
     limit: 100,
     used: 2,
     unit: "积分",
+    resetsAt: NEXT_RESET,
     free: true,
   })
   assert.deepEqual(windows[1], { name: "积分", balance: 120, balanceText: "120", unit: "积分" })
   assert.equal("free" in windows[1], false)
+  assert.equal("aside" in windows[1], false)
   assert.equal(windows.some((window) => window.name.includes("day-free")), false)
 })
 
@@ -428,9 +444,44 @@ test("每日免费积分：60 秒内复用缓存，不重复请求 Pricing", asy
     pricing: pricingEnvelope([DAY_QUOTA]),
     calls,
   })
-  await usage({ auth: AUTH })
-  await usage({ auth: AUTH })
+  await usage({ auth: AUTH, now: NOW })
+  await usage({ auth: AUTH, now: NOW + 59_000 })
   assert.equal(calls["POST /zenstudio/api/trpc/Billing/Pricing"], 1)
+})
+
+test("每日免费积分：缓存跨过北京时间零点立即失效，resetsAt 始终是下一个零点", async () => {
+  const calls = {}
+  stubQuota({
+    total: envelope({ info: { total_quota: -1 } }),
+    balance: envelope({ balance: 0 }),
+    mode: envelope({ info: { quota_enabled: false } }),
+    pricing: pricingEnvelope([DAY_QUOTA]),
+    calls,
+  })
+  const beforeMidnight = Date.parse("2026-12-21T23:59:30+08:00")
+  const afterMidnight = Date.parse("2026-12-22T00:00:05+08:00")
+  const first = await usage({ auth: AUTH, now: beforeMidnight })
+  assert.equal(first.windows[0].resetsAt, "2026-12-21T16:00:00.000Z")
+  const second = await usage({ auth: AUTH, now: afterMidnight })
+  assert.equal(second.windows[0].resetsAt, "2026-12-22T16:00:00.000Z")
+  assert.equal(calls["POST /zenstudio/api/trpc/Billing/Pricing"], 2)
+})
+
+test("每日免费积分：北京时间零点整与 23:59:59 的重置时间严格在未来", () => {
+  const cases = [
+    ["2026-12-21T23:59:59+08:00", "2026-12-21T16:00:00.000Z"],
+    ["2026-12-22T00:00:00+08:00", "2026-12-22T16:00:00.000Z"],
+    ["2026-12-21T00:00:00+08:00", "2026-12-21T16:00:00.000Z"],
+    ["2026-12-20T16:30:00Z", "2026-12-21T16:00:00.000Z"],
+  ]
+  for (const [iso, expected] of cases) {
+    const now = Date.parse(iso)
+    assert.equal(new Date(quotaInternal.nextFreeQuotaResetAt(now)).toISOString(), expected, iso)
+    assert.ok(quotaInternal.nextFreeQuotaResetAt(now) > now, `${iso} 应严格晚于当前时刻`)
+  }
+  const window = quotaInternal.freeQuotaWindowOf([DAY_QUOTA], Date.parse("2026-12-21T23:59:59+08:00"))
+  assert.equal(window.resetsAt, "2026-12-21T16:00:00.000Z")
+  assert.equal("resetsAt" in quotaInternal.balanceWindowOf(100, "100"), false)
 })
 
 test("套餐：member_free 显示免费版，不带到期与续费", async () => {

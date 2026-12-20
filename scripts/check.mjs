@@ -683,9 +683,12 @@ if (existsSync(quotaPath)) {
         freeOnly[0].unit === "积分" &&
         !("pool" in freeOnly[0]) &&
         freeOnly[0].free === true &&
+        typeof freeOnly[0].resetsAt === "string" &&
+        Date.parse(freeOnly[0].resetsAt) > Date.now() &&
+        freeOnly[0].resetsAt.endsWith("T16:00:00.000Z") &&
         !freeOnly[0].name.includes("day-free") &&
         !("display" in freeOnly[0]),
-      "每日免费积分：day 项出画条窗口，amount=used、limit=amount、单窗口不设 pool、不带 display",
+      "每日免费积分：day 项出画条窗口，amount=used、limit=amount、带北京时间次日零点 resetsAt、单窗口不设 pool、不带 display",
       `实际 ${JSON.stringify(freeOnly)}`,
     )
 
@@ -699,8 +702,9 @@ if (existsSync(quotaPath)) {
         !("pool" in freeWithZeroBalance[0]) &&
         !("pool" in freeWithZeroBalance[1]) &&
         freeWithZeroBalance[1].balance === 0 &&
-        freeWithZeroBalance[1].balanceText === "0",
-      "8.2 第 1 行：余额 0 也出余额窗口；任何窗口都不带 pool",
+        freeWithZeroBalance[1].balanceText === "0" &&
+        freeWithZeroBalance[1].aside === true,
+      "8.2 第 1 行：余额 0 也出余额窗口并标为附注 aside；任何窗口都不带 pool",
       `实际 ${JSON.stringify(freeWithZeroBalance)}`,
     )
 

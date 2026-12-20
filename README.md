@@ -76,7 +76,7 @@
 ## 额度与任务报价
 
 - **每日免费积分**：WorkRally 每日 100 积分自动发放，**没有签到功能**，插件不做签到。额度卡通过 `Billing/Pricing` + 哨兵模型 `hym2apfiwy` 读取 `activity_quotas` 中 `cycle: "day"` 的今日免费额度，60 秒按账号缓存。
-- 免费窗口 `{ name: "每日免费积分", amount: used, limit: amount, used: 百分比, unit: "积分", free: true }`；余额字段存在时额外出 `{ name: "积分" }` 余额窗口（余额 0 也显示 0），两个窗口都不写 `pool`。
+- 免费窗口 `{ name: "每日免费积分", amount: used, limit: amount, used: 百分比, unit: "积分", resetsAt: 北京时间下一个 00:00 的 ISO 时间, free: true }`；余额字段存在时额外出 `{ name: "积分" }` 余额窗口（余额 0 也显示 0，但余额 <= 0 时标 `aside: true` 作为附注，不压过每日免费积分的主额度与路由；正余额不标 aside），两个窗口都不写 `pool`。免费积分缓存跨过北京时间零点即失效。
 - 套餐/总量/余额/周期接口并行；部分接口失败保留可用窗口，全部失败才报错；套餐等级来自 `Member/GetMember`，未知等级不编造套餐字段。
 - 生图、语音提交前调用 `Billing/Pricing` 询价；上游 402 额度不足原样保留。
 

@@ -74,10 +74,10 @@
 | 字段 | `{activity_id, mode, cycle, amount, used, remaining}`：`amount` 本周期总量、`used` 已用、`remaining` 剩余、`cycle` 周期、`mode` 额度类型（`credit` = 赠送积分） | 同上 |
 | 实测值（2026-12-12，账号 `baijiu`） | `[{"activity_id":"0dezm3q79n6qfzrp52lyk61","mode":"credit","cycle":"day","amount":"100","used":"2","remaining":"98"}]` | `live/quota-now-20261212/free-quota-report.json` |
 | 实测值（2026-12-13，同一账号） | `[{"activity_id":"0dezm3q79n6qfzrp52lyk61","mode":"credit","cycle":"day","amount":"100","used":"0","remaining":"100"}]`，仍只有 1 条；一轮对话后 `used` 仍为 0，该轮消耗记录 `amount:"0"` | 2026-12-13 只读探测与对话对照（`quota-tasks.md` A1） |
-| 插件窗口 | `{name:"每日免费积分", amount: used, limit: amount, used: used/amount 百分比（可 >100，不截断）, unit:"积分", free:true（mode === "credit" 时）}`，不设 `pool`，不给 `display` | `src/quota.mjs:167-182` |
+| 插件窗口 | `{name:"每日免费积分", amount: used, limit: amount, used: used/amount 百分比（可 >100，不截断）, unit:"积分", resetsAt: 北京时间下一个自然日 00:00 的 ISO 时间, free:true（mode === "credit" 时）}`，不设 `pool`，不给 `display` | `src/quota.mjs` `freeQuotaWindowOf`、`nextFreeQuotaResetAt` |
 | 缺值处置 | `amount` 或 `used` 缺失、或 `amount <= 0` → 不出该窗口，回落七行判定 | `src/quota.mjs:172` |
-| 与余额窗口 | 有免费窗口时：余额字段存在就额外出余额窗口（`name:"积分"`），余额 0 显示 0（8.2 第 1 行）。两个窗口都不设 `pool`，分别显示「每日免费积分」与「积分」 | `src/quota.mjs` 的 `quotaWindowsWithFree` |
-| 60 秒缓存 | 按账号分桶缓存 60 秒，上限 200 条；失败不缓存、不影响其它额度 | `src/quota.mjs:212-250`；客户端同款 60 秒 / 200 条（`main.js:2366:8570`） |
+| 与余额窗口 | 有免费窗口时：余额字段存在就额外出余额窗口（`name:"积分"`），余额 0 显示 0（8.2 第 1 行），余额 <= 0 时标 `aside: true`，不压过每日免费积分的主额度与路由；正余额不标 aside。两个窗口都不设 `pool`，分别显示「每日免费积分」与「积分」 | `src/quota.mjs` 的 `quotaWindowsWithFree` |
+| 60 秒缓存 | 按账号分桶缓存 60 秒，上限 200 条；缓存跨过北京时间零点立即失效；每次生成窗口时按当前时间重算 `resetsAt`；失败不缓存、不影响其它额度 | `src/quota.mjs` `cachedFreeQuotaItems`、`rememberFreeQuotaItems`、`loadFreeQuotaItems`；客户端同款 60 秒 / 200 条（`main.js:2366:8570`） |
 | 套餐显示 | `usage` 顶层 `plan` 取 `Member/GetMember` 的 `member_level` 对应的网站套餐名；付费等级另有 `until`（`members[].end_at`）与 `renew`（`auto_renewal`）。入口钩子必须透传整个返回值 | `src/quota.mjs` 的 `subscriptionOf`、`index.mjs` 的 `auth.usage`；`quota-tasks.md` A7 | 新增（0.1.16）；0.1.17 修入口只取 `windows` 导致套餐丢失 | 已加；本机账号实测 `member_free`；入口钩子测试断言 `plan: "免费版"` |
 | 展示点 | 每轮完成后客户端显示「项目本日剩余免费额度 N 积分」，N = `amount - used`；只在 `status === "ready"`、`mode === "credit"`、两值都有时显示 | `main-Cn3QhKuG.js:5506`（`Sms` / `wms`） |
 | `used` 随用量递增 | **推断**：只取到一个账号一次快照（used=2），未在两次用量之间对比 | 无 |
