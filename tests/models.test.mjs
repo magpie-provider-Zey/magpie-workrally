@@ -849,3 +849,13 @@ test("全部条目：显示名含公开 id 字母数字，公开 id 与名称不
     }
   }
 })
+
+test("四个名称字段全空时不用 version_name 兜底，按未命名处理", () => {
+  const opaque = modelsInternal.chatModelEntry({ id: "versname99ab", version_name: "should-not-be-used", contextLength: 1000, maxOutputTokens: 100 })
+  assert.match(opaque.tag, /未命名/)
+  assert.equal(opaque.name.includes("should-not-be-used"), false)
+  assert.equal(opaque.id.includes("versname99ab"), false)
+
+  const readable = modelsInternal.chatModelEntry({ id: "可读名称-9", version_name: "should-not-be-used", contextLength: 1000, maxOutputTokens: 100 })
+  assert.equal(readable.name, "可读名称-9")
+})

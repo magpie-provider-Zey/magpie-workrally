@@ -115,7 +115,6 @@ function modelNameOf(row, id) {
     row?.name,
     row?.en_name,
     typeof description === "string" ? description.trim() : "",
-    row?.version_name,
   ]
   for (const candidate of candidates) {
     if (typeof candidate !== "string") continue
