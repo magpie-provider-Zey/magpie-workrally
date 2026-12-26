@@ -9,7 +9,7 @@
 [![version](https://img.shields.io/badge/version-0.2.1-111111)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 
-<sub>私人仓库 · 仅限受邀成员使用 · 基于 <code>baijiu666/magpie-workrally</code> 0.1.21 · 维护 <a href="https://github.com/Zey0829">Zey0829</a></sub>
+<sub>非官方 · 独立分支 · 基于 baijiu666/magpie-workrally 0.1.21 · 维护 <a href="https://github.com/Zey0829">Zey0829</a></sub>
 
 </div>
 
